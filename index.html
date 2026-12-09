@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Kollaboration Tutorial</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--sidebar-bg:#161b22;--border:#30363d;--text:#c9d1d9;--text-muted:#8b949e;
+  --accent:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#d29922;--orange:#f0883e;
+  --card-bg:#161b22;--code-bg:#0d1117;--hover:#1f2937;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+/* SIDEBAR */
+#sidebar{width:280px;min-width:280px;background:var(--sidebar-bg);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;z-index:100}
+#sidebar::-webkit-scrollbar{width:4px}
+#sidebar::-webkit-scrollbar-track{background:transparent}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.sidebar-header h1{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:0.5px;text-transform:uppercase}
+.sidebar-header p{font-size:12px;color:var(--text-muted);margin-top:4px}
+.progress-container{padding:12px 16px;border-bottom:1px solid var(--border)}
+.progress-label{font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-bar-bg{background:var(--border);border-radius:4px;height:6px;overflow:hidden}
+.progress-bar-fill{background:linear-gradient(90deg,var(--accent),var(--green));height:100%;border-radius:4px;transition:width 0.4s ease}
+.nav-section{padding:8px 0}
+.nav-section-title{padding:8px 16px 4px;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px}
+.nav-item{display:flex;align-items:center;padding:7px 16px;cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;font-size:13px;color:var(--text-muted);gap:8px}
+.nav-item:hover{background:var(--hover);color:var(--text);border-left-color:var(--border)}
+.nav-item.active{background:#1f3a5c;color:var(--accent);border-left-color:var(--accent)}
+.nav-item.completed{color:var(--green)}
+.nav-item.completed .nav-check{color:var(--green)}
+.nav-check{font-size:12px;min-width:14px;opacity:0.6}
+.nav-item.completed .nav-check{opacity:1}
+/* MAIN */
+#main{margin-left:280px;flex:1;min-height:100vh}
+.chapter{display:none;padding:40px 48px;max-width:900px;animation:fadeIn 0.25s ease}
+.chapter.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* TYPOGRAPHY */
+h2{font-size:28px;font-weight:700;color:#e6edf3;margin-bottom:8px}
+h3{font-size:18px;font-weight:600;color:#e6edf3;margin:28px 0 12px}
+h4{font-size:15px;font-weight:600;color:var(--accent);margin:20px 0 8px}
+p{margin-bottom:14px;color:var(--text)}
+ul,ol{margin:0 0 14px 20px;color:var(--text)}
+li{margin-bottom:6px}
+strong{color:#e6edf3}
+.chapter-badge{display:inline-flex;align-items:center;gap:6px;background:#1f3a5c;color:var(--accent);border:1px solid #2d5a8a;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;margin-bottom:16px}
+.chapter-title{border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:28px}
+/* CODE BLOCKS */
+.code-block{position:relative;margin:16px 0;border-radius:8px;overflow:hidden;border:1px solid var(--border)}
+.code-block-header{background:#21262d;padding:8px 14px;font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.copy-btn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;transition:all 0.15s}
+.copy-btn:hover{background:var(--hover);color:var(--text);border-color:var(--text-muted)}
+.copy-btn.copied{border-color:var(--green);color:var(--green)}
+pre{margin:0!important;border-radius:0!important}
+pre code{font-size:13px!important;padding:16px!important}
+/* INLINE CODE */
+code:not(pre code){background:#21262d;border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:13px;color:#79c0ff;font-family:'SFMono-Regular',Consolas,monospace}
+/* TABLES */
+.table-wrap{overflow-x:auto;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#21262d;color:#e6edf3;padding:10px 14px;text-align:left;border:1px solid var(--border);font-weight:600}
+td{padding:9px 14px;border:1px solid var(--border);color:var(--text);vertical-align:top}
+tr:nth-child(even) td{background:#0d1117}
+/* CALLOUT BOXES */
+.callout{border-radius:8px;padding:14px 16px;margin:16px 0;border-left:4px solid;display:flex;gap:10px}
+.callout-info{background:#131d2e;border-color:var(--accent)}
+.callout-warn{background:#1f1a0e;border-color:var(--yellow)}
+.callout-danger{background:#200e0e;border-color:var(--red)}
+.callout-success{background:#0e1f0e;border-color:var(--green)}
+.callout-icon{font-size:16px;margin-top:1px}
+.callout-content{flex:1;font-size:14px}
+/* NAVIGATION BUTTONS */
+.chapter-nav{display:flex;justify-content:space-between;align-items:center;margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);font-size:14px;cursor:pointer;transition:all 0.2s}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#0d1117;font-weight:600}
+.nav-btn.primary:hover{background:#79c0ff;border-color:#79c0ff}
+.nav-btn:disabled{opacity:0.3;cursor:not-allowed}
+/* COMPLETE BUTTON */
+.complete-btn{display:flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:14px;font-weight:600;cursor:pointer;transition:all 0.25s;margin:24px 0}
+.complete-btn:hover{border-color:var(--green);color:var(--green)}
+.complete-btn.done{border-color:var(--green);background:#0e1f0e;color:var(--green)}
+/* EXERCISES */
+.exercises-section{margin-top:40px;border-top:2px solid var(--border);padding-top:32px}
+.exercises-section h3{color:var(--accent);font-size:16px;margin-bottom:24px;display:flex;align-items:center;gap:8px}
+.exercise{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:20px}
+.exercise-title{font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+.exercise-question{font-size:15px;color:#e6edf3;margin-bottom:16px;font-weight:500}
+/* QUIZ */
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{padding:11px 16px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px;color:var(--text);background:var(--bg);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+.quiz-option:hover:not(.disabled){border-color:var(--accent);color:var(--accent);background:#131d2e}
+.quiz-option.correct{border-color:var(--green);background:#0e1f0e;color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:#200e0e;color:var(--red)}
+.quiz-option.disabled{cursor:not-allowed}
+.quiz-option .opt-icon{font-size:16px;min-width:20px}
+.quiz-explanation{margin-top:12px;padding:12px 16px;background:#131d2e;border:1px solid var(--accent);border-radius:8px;font-size:13px;color:var(--text);display:none}
+.quiz-explanation.show{display:block;animation:fadeIn 0.2s ease}
+/* FILLBLANK */
+.fillblank-wrap{display:flex;align-items:center;gap:0;background:#0d1117;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-family:'SFMono-Regular',Consolas,monospace;font-size:14px}
+.fillblank-prompt{padding:11px 8px 11px 14px;color:var(--green);background:#0d1117;flex-shrink:0}
+.fillblank-input{flex:1;background:transparent;border:none;outline:none;color:#e6edf3;padding:11px 8px;font-family:inherit;font-size:14px}
+.fillblank-btn{padding:11px 16px;background:#21262d;border:none;border-left:1px solid var(--border);color:var(--text-muted);cursor:pointer;font-size:13px;transition:all 0.15s;white-space:nowrap}
+.fillblank-btn:hover{background:var(--hover);color:var(--text)}
+.fillblank-feedback{margin-top:10px;padding:10px 14px;border-radius:6px;font-size:13px;display:none}
+.fillblank-feedback.show{display:block;animation:fadeIn 0.2s ease}
+.fillblank-feedback.correct{background:#0e1f0e;border:1px solid var(--green);color:var(--green)}
+.fillblank-feedback.wrong{background:#200e0e;border:1px solid var(--red);color:var(--red)}
+/* RATING */
+.rating-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;transition:all 0.2s}
+.rating-msg{flex:1;font-family:'SFMono-Regular',Consolas,monospace;font-size:13px;color:#e6edf3}
+.rating-buttons{display:flex;gap:6px;flex-shrink:0}
+.rating-btn{padding:5px 14px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;transition:all 0.15s;background:transparent}
+.rating-btn.gut{color:var(--green);border-color:var(--green)}
+.rating-btn.gut:hover,.rating-btn.gut.selected{background:#0e1f0e}
+.rating-btn.schlecht{color:var(--red);border-color:var(--red)}
+.rating-btn.schlecht:hover,.rating-btn.schlecht.selected{background:#200e0e}
+.rating-result{font-size:12px;min-width:60px;text-align:right;font-weight:600}
+.rating-result.correct{color:var(--green)}
+.rating-result.wrong{color:var(--red)}
+/* CHECKLIST */
+.checklist-item{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:all 0.2s}
+.checklist-item:hover{border-color:var(--accent)}
+.checklist-item.checked{background:#0e1f0e;border-color:var(--green)}
+.checklist-checkbox{width:18px;height:18px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.checklist-item.checked .checklist-checkbox{background:var(--green);border-color:var(--green);color:#0d1117;font-size:11px;font-weight:700}
+.checklist-label{font-size:14px;color:var(--text)}
+.checklist-item.checked .checklist-label{color:var(--green)}
+/* SORT */
+.sort-area{display:flex;gap:20px;flex-wrap:wrap}
+.sort-slots{display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px}
+.sort-slot{padding:10px 14px;border:2px dashed var(--border);border-radius:8px;min-height:44px;font-size:13px;color:var(--text-muted);display:flex;align-items:center}
+.sort-slot.filled{border-color:var(--accent);border-style:solid;background:#131d2e;color:#e6edf3}
+.sort-slot-num{font-size:11px;color:var(--text-muted);margin-right:8px;font-weight:700}
+.sort-items{display:flex;flex-direction:column;gap:8px;flex:1;min-width:200px}
+.sort-item{padding:10px 14px;background:#21262d;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;color:var(--text);transition:all 0.15s}
+.sort-item:hover:not(.used){border-color:var(--accent);background:#131d2e;color:var(--accent)}
+.sort-item.used{opacity:0.35;cursor:not-allowed}
+.sort-check-btn{margin-top:14px;padding:9px 20px;background:var(--accent);border:none;border-radius:7px;color:#0d1117;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.sort-check-btn:hover{background:#79c0ff}
+.sort-reset-btn{margin-top:14px;margin-left:8px;padding:9px 20px;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--text-muted);font-size:13px;cursor:pointer;transition:all 0.15s}
+.sort-reset-btn:hover{border-color:var(--text-muted);color:var(--text)}
+.sort-feedback{margin-top:12px;padding:10px 14px;border-radius:6px;font-size:13px;display:none}
+.sort-feedback.show{display:block;animation:fadeIn 0.2s ease}
+.sort-feedback.correct{background:#0e1f0e;border:1px solid var(--green);color:var(--green)}
+.sort-feedback.wrong{background:#200e0e;border:1px solid var(--red);color:var(--red)}
+/* CONFLICT */
+.conflict-textarea{width:100%;background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'SFMono-Regular',Consolas,monospace;font-size:13px;color:#e6edf3;min-height:140px;resize:vertical;outline:none;transition:border-color 0.2s;line-height:1.6}
+.conflict-textarea:focus{border-color:var(--accent)}
+.conflict-check-btn{margin-top:10px;padding:9px 20px;background:var(--accent);border:none;border-radius:7px;color:#0d1117;font-size:13px;font-weight:700;cursor:pointer}
+.conflict-check-btn:hover{background:#79c0ff}
+.conflict-feedback{margin-top:10px;padding:10px 14px;border-radius:6px;font-size:13px;display:none}
+.conflict-feedback.show{display:block;animation:fadeIn 0.2s ease}
+.conflict-feedback.correct{background:#0e1f0e;border:1px solid var(--green);color:var(--green)}
+.conflict-feedback.wrong{background:#200e0e;border:1px solid var(--red);color:var(--red)}
+/* ASCII ART */
+.ascii-box{background:#0d1117;border:1px solid var(--border);border-radius:8px;padding:16px;margin:16px 0;font-family:'SFMono-Regular',Consolas,monospace;font-size:13px;color:#79c0ff;white-space:pre;overflow-x:auto}
+/* SECTION DIVIDER */
+.section-intro{background:linear-gradient(135deg,#131d2e,#1a2332);border:1px solid #2d5a8a;border-radius:10px;padding:20px 24px;margin-bottom:28px}
+.section-intro h4{color:var(--accent);margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:0.5px}
+.section-intro p{margin:0;font-size:14px;color:var(--text-muted)}
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%);transition:transform 0.3s}
+  #main{margin-left:0}
+  .chapter{padding:24px 20px}
+  .sort-area{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <h1>GitHub Tutorial</h1>
+    <p>Kollaboration für Einsteiger</p>
+  </div>
+  <div class="progress-container">
+    <div class="progress-label"><span>Fortschritt</span><span id="progress-text">0 / 17</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">1. Grundlagen</div>
+    <div class="nav-item" onclick="showChapter(1)" id="nav-1"><span class="nav-check" id="check-1">○</span>Was ist Git &amp; GitHub?</div>
+    <div class="nav-item" onclick="showChapter(2)" id="nav-2"><span class="nav-check" id="check-2">○</span>Installation &amp; Setup</div>
+    <div class="nav-item" onclick="showChapter(3)" id="nav-3"><span class="nav-check" id="check-3">○</span>Erste Schritte</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">2. Tägliche Arbeit</div>
+    <div class="nav-item" onclick="showChapter(4)" id="nav-4"><span class="nav-check" id="check-4">○</span>Der Commit-Workflow</div>
+    <div class="nav-item" onclick="showChapter(5)" id="nav-5"><span class="nav-check" id="check-5">○</span>Gute Commit-Messages</div>
+    <div class="nav-item" onclick="showChapter(6)" id="nav-6"><span class="nav-check" id="check-6">○</span>.gitignore</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">3. Branching</div>
+    <div class="nav-item" onclick="showChapter(7)" id="nav-7"><span class="nav-check" id="check-7">○</span>Branches verstehen</div>
+    <div class="nav-item" onclick="showChapter(8)" id="nav-8"><span class="nav-check" id="check-8">○</span>GitHub Flow</div>
+    <div class="nav-item" onclick="showChapter(9)" id="nav-9"><span class="nav-check" id="check-9">○</span>Merge-Konflikte</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">4. Zusammenarbeit</div>
+    <div class="nav-item" onclick="showChapter(10)" id="nav-10"><span class="nav-check" id="check-10">○</span>Pull Requests</div>
+    <div class="nav-item" onclick="showChapter(11)" id="nav-11"><span class="nav-check" id="check-11">○</span>Code Reviews</div>
+    <div class="nav-item" onclick="showChapter(12)" id="nav-12"><span class="nav-check" id="check-12">○</span>Issues</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">5. Organisation</div>
+    <div class="nav-item" onclick="showChapter(13)" id="nav-13"><span class="nav-check" id="check-13">○</span>Projects &amp; Boards</div>
+    <div class="nav-item" onclick="showChapter(14)" id="nav-14"><span class="nav-check" id="check-14">○</span>Labels &amp; Milestones</div>
+    <div class="nav-item" onclick="showChapter(15)" id="nav-15"><span class="nav-check" id="check-15">○</span>Team &amp; Berechtigungen</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">6. Automatisierung</div>
+    <div class="nav-item" onclick="showChapter(16)" id="nav-16"><span class="nav-check" id="check-16">○</span>GitHub Actions</div>
+    <div class="nav-item" onclick="showChapter(17)" id="nav-17"><span class="nav-check" id="check-17">○</span>Abschluss &amp; Nachschlagewerk</div>
+  </div>
+</nav>
+<!-- MAIN CONTENT -->
+<main id="main">
+<!-- CHAPTER 1 -->
+<div class="chapter" id="chapter-1">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 1 &bull; Grundlagen</div>
+    <h2>Was ist Git &amp; GitHub?</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 1: Grundlagen</h4><p>Lerne die Grundkonzepte von Git und GitHub kennen und verstehe warum Versionskontrolle unverzichtbar ist.</p></div>
+
+  <h3>Das Problem ohne Versionskontrolle</h3>
+  <p>Kennst du das? Du arbeitest an einem Projekt und der Datei-Ordner sieht so aus:</p>
+  <div class="ascii-box">projekt_final.zip
+projekt_final_v2.zip
+projekt_final_v2_NEU.zip
+projekt_final_v2_NEU_wirklichfinal.zip
+projekt_JETZT_WIRKLICH_FINAL.zip
+projekt_backup_montag.zip</div>
+  <p>Mit Git gibt es nur <strong>einen Ordner</strong>. Mit jedem Commit speichert Git den vorgemerkten Stand. So kannst du frühere Commits später wieder ansehen.</p>
+
+  <h3>Git vs. GitHub</h3>
+  <p><strong>Git</strong> ist ein Versionskontrollsystem, das du lokal auf deinem Computer nutzen kannst. <strong>GitHub</strong> ist eine Online-Plattform wo Git-Repositories gespeichert und geteilt werden können.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Situation</th><th>Ohne Git</th><th>Mit Git</th></tr>
+    <tr><td>Fehler eingebaut nach vielen Änderungen</td><td>Alte ZIP suchen und vergleichen</td><td><code>git revert</code> &ndash; macht einen Commit rückgängig</td></tr>
+    <tr><td>Zwei Branches ändern dieselbe Zeile unterschiedlich</td><td>Eine Version überschreibt die andere</td><td>Konflikt wird erkannt und kann gelöst werden</td></tr>
+    <tr><td>Wer hat was wann geändert?</td><td>Keine Ahnung</td><td><code>git log</code> zeigt die Historie des aktuellen Branches</td></tr>
+  </table></div>
+
+  <h3>Was ist ein Commit?</h3>
+  <p>Ein <strong>Commit</strong> ist ein gespeicherter Snapshot deines Projekts zu einem bestimmten Zeitpunkt. Jeder Commit hat eine eindeutige ID, einen Autor, einen Zeitstempel und eine Beschreibung.</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>git log --oneline</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">a3f9c2e feat: Benutzer-Login implementiert
+7b12de1 fix: Fehler in der Suche behoben
+c891ab3 chore: Projekt initialisiert</code></pre>
+  </div>
+  <div class="callout callout-info"><span class="callout-icon">💡</span><div class="callout-content">Git speichert bei jedem Commit einen <strong>Snapshot</strong> des vorgemerkten Dateistands. Unveränderte Dateien werden dabei nicht neu abgelegt, sondern nur auf die bereits gespeicherte Version verwiesen. Zusätzlich komprimiert Git die Daten. Das macht Repositories sehr effizient.</div></div>
+
+  <button class="complete-btn" id="complete-1" onclick="markComplete(1)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <!-- Quiz 1 -->
+    <div class="exercise">
+      <div class="exercise-title">Quiz 1</div>
+      <div class="exercise-question">Was ist der Hauptunterschied zwischen Git und GitHub?</div>
+      <div class="quiz-options" id="quiz-1-1">
+        <div class="quiz-option" onclick="answerQuiz('1-1',0,2)"><span class="opt-icon">○</span>Git ist kostenpflichtig, GitHub ist kostenlos</div>
+        <div class="quiz-option" onclick="answerQuiz('1-1',1,2)"><span class="opt-icon">○</span>Git ist für Anfänger, GitHub für Profis</div>
+        <div class="quiz-option" onclick="answerQuiz('1-1',2,2)"><span class="opt-icon">○</span>Git läuft lokal auf deinem Computer, GitHub ist der Online-Server</div>
+        <div class="quiz-option" onclick="answerQuiz('1-1',3,2)"><span class="opt-icon">○</span>Es ist dasselbe, nur unterschiedliche Namen</div>
+      </div>
+      <div class="quiz-explanation" id="exp-1-1">Git ist das Werkzeug auf deinem Computer das Versionen verwaltet. GitHub ist die Online-Plattform wo Repositories gespeichert und mit anderen geteilt werden.</div>
+    </div>
+    <!-- Quiz 2 -->
+    <div class="exercise">
+      <div class="exercise-title">Quiz 2</div>
+      <div class="exercise-question">Was ist ein Commit?</div>
+      <div class="quiz-options" id="quiz-1-2">
+        <div class="quiz-option" onclick="answerQuiz('1-2',0,0)"><span class="opt-icon">○</span>Ein gespeicherter Snapshot des Projekts zu einem Zeitpunkt</div>
+        <div class="quiz-option" onclick="answerQuiz('1-2',1,0)"><span class="opt-icon">○</span>Eine Nachricht ans Team</div>
+        <div class="quiz-option" onclick="answerQuiz('1-2',2,0)"><span class="opt-icon">○</span>Ein automatischer Backup-Service</div>
+        <div class="quiz-option" onclick="answerQuiz('1-2',3,0)"><span class="opt-icon">○</span>Eine Merge-Anfrage</div>
+      </div>
+      <div class="quiz-explanation" id="exp-1-2">Ein Commit speichert den vorgemerkten Dateistand als Snapshot. Frühere Commits bleiben in der Versionshistorie einsehbar.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" disabled>&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(2)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 2 -->
+<div class="chapter" id="chapter-2">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 2 &bull; Grundlagen</div>
+    <h2>Installation &amp; Setup</h2>
+  </div>
+
+  <h3>Git installieren</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Betriebssystem</th><th>Befehl / Methode</th></tr>
+    <tr><td><strong>Windows</strong></td><td>Download von <code>git-scm.com</code> &ndash; Installer ausführen</td></tr>
+    <tr><td><strong>macOS</strong></td><td><code>brew install git</code> (Homebrew) oder Xcode Command Line Tools</td></tr>
+    <tr><td><strong>Linux (Debian/Ubuntu)</strong></td><td><code>sudo apt install git</code></td></tr>
+    <tr><td><strong>Linux (Fedora/RHEL)</strong></td><td><code>sudo dnf install git</code></td></tr>
+  </table></div>
+
+  <h3>Installation prüfen</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">git --version
+# Ausgabe: git version 2.43.0</code></pre>
+  </div>
+
+  <h3>Git konfigurieren</h3>
+  <p>Vor dem ersten Commit muss Git wissen wer du bist. Diese Daten erscheinen in jedem Commit:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">git config --global user.name "Max Mustermann"
+git config --global user.email "max@beispiel.de"
+# Optional: Standard-Editor setzen
+git config --global core.editor "code --wait"
+# Konfiguration anzeigen
+git config --list</code></pre>
+  </div>
+
+  <h3>SSH-Key einrichten</h3>
+  <p>Mit einem SSH-Schlüsselpaar meldest du dich ohne GitHub-Kontopasswort an. Eine Passphrase schützt deinen privaten Schlüssel.</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 1: Key generieren</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">ssh-keygen -t ed25519 -C "max@beispiel.de"
+# Standardspeicherort bestätigen, sofern dort noch kein Schlüssel liegt
+# Passphrase optional, aber empfohlen</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 2: Public Key kopieren</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">cat ~/.ssh/id_ed25519.pub
+# Den angezeigten Key kopieren</code></pre>
+  </div>
+  <div class="callout callout-info"><span class="callout-icon">📋</span><div class="callout-content"><strong>Key zu GitHub hinzufügen:</strong> GitHub → Settings → SSH and GPG keys → New SSH key → Key einfügen → Add SSH key</div></div>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 3: Verbindung testen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">ssh -T git@github.com
+# Erfolg: "Hi username! You've successfully authenticated..."</code></pre>
+  </div>
+
+  <p>Vergleiche bei der ersten Verbindung den Fingerabdruck mit den <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints">offiziellen GitHub-Fingerabdrücken</a>. Die Erfolgsmeldung bestätigt die Anmeldung. Der Exit-Code 1 ist bei diesem Test vorgesehen.</p>
+
+  <button class="complete-btn" id="complete-2" onclick="markComplete(2)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext 1</div>
+      <div class="exercise-question">Setze den globalen Autorennamen für deine Git-Commits auf „Max Mustermann“</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-2-1" placeholder="git config ..." onkeydown="if(event.key==='Enter')checkFillblank('2-1','git config --global user.name &quot;Max Mustermann&quot;')">
+        <button class="fillblank-btn" onclick="checkFillblank('2-1','git config --global user.name &quot;Max Mustermann&quot;')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-2-1"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Welcher Befehl zeigt die installierte Git-Version an?</div>
+      <div class="quiz-options" id="quiz-2-1">
+        <div class="quiz-option" onclick="answerQuiz('2-1',0,3)"><span class="opt-icon">○</span>git check</div>
+        <div class="quiz-option" onclick="answerQuiz('2-1',1,3)"><span class="opt-icon">○</span>git test</div>
+        <div class="quiz-option" onclick="answerQuiz('2-1',2,3)"><span class="opt-icon">○</span>git status</div>
+        <div class="quiz-option" onclick="answerQuiz('2-1',3,3)"><span class="opt-icon">○</span>git --version</div>
+      </div>
+      <div class="quiz-explanation" id="exp-2-1">git --version gibt die installierte Git-Version aus, z.B. "git version 2.43.0". Wenn Git nicht installiert ist, gibt es eine Fehlermeldung.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(1)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(3)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 3 -->
+<div class="chapter" id="chapter-3">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 3 &bull; Grundlagen</div>
+    <h2>Erste Schritte</h2>
+  </div>
+
+  <h3>Repository auf GitHub erstellen</h3>
+  <ol>
+    <li>GitHub aufrufen und einloggen</li>
+    <li>Oben rechts auf <strong>+</strong> → <strong>New repository</strong> klicken</li>
+    <li>Repository-Name eingeben (z.B. <code>mein-erstes-repo</code>)</li>
+    <li>Haken bei <strong>Add a README file</strong> setzen</li>
+    <li><strong>Create repository</strong> klicken</li>
+  </ol>
+
+  <h3>Repository klonen</h3>
+  <p>Mit <code>git clone</code> lädst du das Repository auf deinen Computer:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">git clone git@github.com:deinname/mein-erstes-repo.git
+cd mein-erstes-repo</code></pre>
+  </div>
+
+  <h3>Die Staging Area verstehen</h3>
+  <p>Git hat drei Bereiche die du kennen musst:</p>
+  <div class="ascii-box">Arbeitsordner          Staging Area           Repository
+(deine Dateien)        (Vorschau)             (Git-Datenbank)
+
+  datei.txt   ──git add──▶  datei.txt  ──git commit──▶  Snapshot
+  neu.txt     ──git add──▶  neu.txt</div>
+  <ul>
+    <li><strong>Arbeitsordner:</strong> Hier arbeitest du normal mit deinen Dateien</li>
+    <li><strong>Staging Area:</strong> Hier sammelst du was in den nächsten Commit soll</li>
+    <li><strong>Repository:</strong> Hier sind alle gespeicherten Commits</li>
+  </ul>
+
+  <h3>Der erste Commit</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># 1. Neue Datei erstellen
+echo "Hallo Welt" > hallo.txt
+
+# 2. Status prüfen
+git status
+
+# 3. Datei zur Staging Area hinzufügen
+git add hallo.txt
+
+# 4. Commit erstellen
+git commit -m "feat: Erste Datei hinzugefügt"
+
+# 5. Auf GitHub hochladen
+git push
+
+# 6. Commit-Historie anzeigen
+git log --oneline</code></pre>
+  </div>
+
+  <div class="callout callout-warn"><span class="callout-icon">⚠️</span><div class="callout-content"><strong>git add .</strong> merkt Änderungen im aktuellen Ordner und seinen Unterordnern vor. Ignorierte, ungetrackte Dateien werden übersprungen. Gib bei Bedarf einzelne Dateien an, um gezielt zu stagen.</div></div>
+
+  <button class="complete-btn" id="complete-3" onclick="markComplete(3)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Reihenfolge sortieren</div>
+      <div class="exercise-question">Ordne die Git-Befehle vom Klonen bis zum ersten Push. Wechsle nach dem Klonen in den Projektordner und erstelle dort datei.txt.</div>
+      <div class="sort-area">
+        <div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Klicke die Befehle in der richtigen Reihenfolge an:</p>
+          <div class="sort-items" id="sort-3-1-items">
+            <div class="sort-item" onclick="clickSortItem('3-1',0)">git push</div>
+            <div class="sort-item" onclick="clickSortItem('3-1',1)">git commit -m 'Erste Datei'</div>
+            <div class="sort-item" onclick="clickSortItem('3-1',2)">git clone ...</div>
+            <div class="sort-item" onclick="clickSortItem('3-1',3)">git add datei.txt</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Richtige Reihenfolge:</p>
+          <div class="sort-slots" id="sort-3-1-slots">
+            <div class="sort-slot" id="sort-3-1-slot-0"><span class="sort-slot-num">1.</span><span class="slot-text">Klicke einen Befehl...</span></div>
+            <div class="sort-slot" id="sort-3-1-slot-1"><span class="sort-slot-num">2.</span><span class="slot-text">Klicke einen Befehl...</span></div>
+            <div class="sort-slot" id="sort-3-1-slot-2"><span class="sort-slot-num">3.</span><span class="slot-text">Klicke einen Befehl...</span></div>
+            <div class="sort-slot" id="sort-3-1-slot-3"><span class="sort-slot-num">4.</span><span class="slot-text">Klicke einen Befehl...</span></div>
+          </div>
+          <button class="sort-check-btn" onclick="checkSort('3-1',[2,3,1,0])">Prüfen</button>
+          <button class="sort-reset-btn" onclick="resetSort('3-1',4)">Zurücksetzen</button>
+          <div class="sort-feedback" id="sort-feedback-3-1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Was macht <code>git clone</code>?</div>
+      <div class="quiz-options" id="quiz-3-1">
+        <div class="quiz-option" onclick="answerQuiz('3-1',0,1)"><span class="opt-icon">○</span>Erstellt ein leeres lokales Repository</div>
+        <div class="quiz-option" onclick="answerQuiz('3-1',1,1)"><span class="opt-icon">○</span>Erstellt eine lokale Kopie eines vorhandenen Repositorys</div>
+        <div class="quiz-option" onclick="answerQuiz('3-1',2,1)"><span class="opt-icon">○</span>Kopiert Dateien in den Staging-Bereich</div>
+        <div class="quiz-option" onclick="answerQuiz('3-1',3,1)"><span class="opt-icon">○</span>Synchronisiert alle Branches gleichzeitig</div>
+      </div>
+      <div class="quiz-explanation" id="exp-3-1">git clone erstellt eine lokale Kopie eines vorhandenen Repositorys und holt normalerweise dessen Versionshistorie. Die anderen Branches stehen in der Regel als Remote-Tracking-Branches zur Verfügung.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(2)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(4)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 4 -->
+<div class="chapter" id="chapter-4">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 4 &bull; Tägliche Arbeit</div>
+    <h2>Der Commit-Workflow</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 2: Tägliche Arbeit</h4><p>Die Befehle die du jeden Tag verwendest: Änderungen verfolgen, committen und pushen.</p></div>
+
+  <h3>Der tägliche Grundzyklus</h3>
+  <div class="ascii-box">Morgens:    git pull          ← Aktuelle Version holen
+Arbeiten:   Dateien ändern
+Prüfen:     git status        ← Was hat sich geändert?
+Vorbereiten: git add datei   ← Was soll in den Commit?
+Speichern:  git commit -m "..."  ← Snapshot erstellen
+Teilen:     git push          ← Auf GitHub hochladen</div>
+
+  <h3>Befehle im Detail</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Tägliche Git-Befehle</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Änderungen aus dem Upstream des aktuellen Branches integrieren
+git pull
+
+# Status anzeigen - was hat sich geändert?
+git status
+
+# Bestimmte Datei zur Staging Area hinzufügen
+git add src/login.js
+
+# Alle geänderten Dateien hinzufügen (vorsichtig!)
+git add .
+
+# Commit erstellen mit Beschreibung
+git commit -m "feat: Login-Validierung hinzugefügt"
+
+# Auf GitHub hochladen
+git push
+
+# Noch nicht vorgemerkte Änderungen anzeigen
+git diff
+
+# Bereits vorgemerkte Änderungen (Staging Area) anzeigen
+git diff --staged</code></pre>
+  </div>
+
+  <h3>Änderungen rückgängig machen</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Rückgängig machen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Noch nicht vorgemerkte Änderungen in einer Datei verwerfen
+git restore index.html
+
+# Im aktuellen Ordner und darunter unstaged Änderungen verwerfen
+git restore .
+
+# Datei aus der Staging Area entfernen (aber Änderungen behalten)
+git restore --staged datei.txt</code></pre>
+  </div>
+  <div class="callout callout-danger"><span class="callout-icon">🚨</span><div class="callout-content"><strong>Vorsicht:</strong> <code>git restore .</code> verwirft alle noch nicht vorgemerkten Änderungen an bereits getrackten Dateien <strong>unwiderruflich</strong>. Neue (untracked) Dateien und Änderungen, die schon mit <code>git add</code> vorgemerkt sind, bleiben erhalten. Im Zweifel vorher mit <code>git diff</code> nachsehen!</div></div>
+
+  <h3>Tipps für guten Workflow</h3>
+  <ul>
+    <li>Starte jeden Tag mit <code>git pull</code></li>
+    <li>Committe oft, kleine logische Einheiten</li>
+    <li>Prüfe immer <code>git status</code> bevor du addest</li>
+    <li>Pushe regelmäßig damit deine Arbeit gesichert ist</li>
+  </ul>
+
+  <button class="complete-btn" id="complete-4" onclick="markComplete(4)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext 1</div>
+      <div class="exercise-question">Zeige an, welche Dateien geändert wurden oder neu sind</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-4-1" placeholder="git ..." onkeydown="if(event.key==='Enter')checkFillblank('4-1','git status')">
+        <button class="fillblank-btn" onclick="checkFillblank('4-1','git status')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-4-1"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext 2</div>
+      <div class="exercise-question">Merke die Datei 'app.js' für den nächsten Commit vor</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-4-2" placeholder="git ..." onkeydown="if(event.key==='Enter')checkFillblank('4-2','git add app.js')">
+        <button class="fillblank-btn" onclick="checkFillblank('4-2','git add app.js')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-4-2"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Wie verwirfst du im Repository-Stamm alle noch nicht vorgemerkten Änderungen an bereits getrackten Dateien?</div>
+      <div class="quiz-options" id="quiz-4-1">
+        <div class="quiz-option" onclick="answerQuiz('4-1',0,3)"><span class="opt-icon">○</span>git revert HEAD</div>
+        <div class="quiz-option" onclick="answerQuiz('4-1',1,3)"><span class="opt-icon">○</span>git reset</div>
+        <div class="quiz-option" onclick="answerQuiz('4-1',2,3)"><span class="opt-icon">○</span>git undo</div>
+        <div class="quiz-option" onclick="answerQuiz('4-1',3,3)"><span class="opt-icon">○</span>git restore .</div>
+      </div>
+      <div class="quiz-explanation" id="exp-4-1">git restore . stellt den Arbeitsordner ab dem aktuellen Verzeichnis auf den Stand der Staging Area zurück. Neue, ungetrackte Dateien und vorgemerkte Änderungen bleiben erhalten. Prüfe vorher mit git diff, was verworfen wird.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(3)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(5)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 5 -->
+<div class="chapter" id="chapter-5">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 5 &bull; Tägliche Arbeit</div>
+    <h2>Gute Commit-Messages</h2>
+  </div>
+
+  <h3>Warum sind gute Messages wichtig?</h3>
+  <p>Die Commit-History ist das <strong>Gedächtnis deines Projekts</strong>. In 6 Monaten schaust du in die History und möchtest verstehen was passiert ist:</p>
+  <div class="ascii-box">Schlechte History:           Gute History:
+fix                          fix: Nullpointer in Suche behoben
+update                       feat: Dunkel-Modus implementiert
+asdf                         chore: npm-Abhängigkeiten aktualisiert
+test123                      refactor: Login-Logik vereinfacht
+fertig                       docs: API-Dokumentation ergänzt</div>
+
+  <h3>Die Goldene Regel</h3>
+  <div class="callout callout-success"><span class="callout-icon">✅</span><div class="callout-content"><strong>Stell dir vor:</strong> "Wenn dieser Commit angewendet wird, wird er..."<br><br>Gut: "...den Login-Fehler bei leerer E-Mail beheben"<br>Schlecht: "...fix machen"</div></div>
+
+  <h3>Conventional Commits</h3>
+  <p>Ein weit verbreiteter Standard für strukturierte Commit-Messages:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Format</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-text">typ: kurze Beschreibung
+
+Optionaler längerer Textkörper der erklärt WARUM,
+nicht WAS (das sieht man im Code).
+
+Optionale Fußnote: Closes #42</code></pre>
+  </div>
+  <p>72 Zeichen sind ein Richtwert für die Betreffzeile. Die Spezifikation setzt keine Längengrenze und erlaubt einen optionalen Geltungsbereich wie <code>fix(login): …</code>.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Typ</th><th>Bedeutung</th><th>Beispiel</th></tr>
+    <tr><td><code>feat</code></td><td>Neues Feature</td><td>feat: Suchfunktion hinzugefügt</td></tr>
+    <tr><td><code>fix</code></td><td>Bugfix</td><td>fix: Absturz bei leerem Formular behoben</td></tr>
+    <tr><td><code>docs</code></td><td>Dokumentation</td><td>docs: README aktualisiert</td></tr>
+    <tr><td><code>refactor</code></td><td>Code-Umstrukturierung</td><td>refactor: Login-Funktion vereinfacht</td></tr>
+    <tr><td><code>test</code></td><td>Tests hinzugefügt</td><td>test: Unit-Tests für Auth ergänzt</td></tr>
+    <tr><td><code>chore</code></td><td>Wartungsaufgaben</td><td>chore: npm-Pakete aktualisiert</td></tr>
+  </table></div>
+
+  <h3>Ein Commit = Eine logische Einheit</h3>
+  <ul>
+    <li>Nicht 10 verschiedene Dinge in einem Commit</li>
+    <li>Nicht einen Feature-Commit für jede gespeicherte Datei</li>
+    <li>Eine in sich abgeschlossene Änderung pro Commit</li>
+  </ul>
+
+  <button class="complete-btn" id="complete-5" onclick="markComplete(5)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Commit-Messages bewerten</div>
+      <div class="exercise-question">Bewerte diese Commit-Messages für eine gemeinsam genutzte Projekthistorie. Ist auf Anhieb klar, welche Änderung der Commit enthält?</div>
+      <div id="rating-5-1">
+        <div class="rating-item" id="ri-5-1-3">
+          <span class="rating-msg">"feat: Dunkel-Modus implementiert"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',3,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',3,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-3"></span>
+        </div>
+        <div class="rating-item" id="ri-5-1-0">
+          <span class="rating-msg">"fix"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',0,'gut','schlecht')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',0,'schlecht','schlecht')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-0"></span>
+        </div>
+        <div class="rating-item" id="ri-5-1-2">
+          <span class="rating-msg">"WIP"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',2,'gut','schlecht')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',2,'schlecht','schlecht')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-2"></span>
+        </div>
+        <div class="rating-item" id="ri-5-1-5">
+          <span class="rating-msg">"chore: npm-Pakete auf aktuelle Versionen aktualisiert"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',5,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',5,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-5"></span>
+        </div>
+        <div class="rating-item" id="ri-5-1-1">
+          <span class="rating-msg">"fix: Nullpointer-Fehler in der Suche behoben, wenn Anfrage leer war"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',1,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',1,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-1"></span>
+        </div>
+        <div class="rating-item" id="ri-5-1-4">
+          <span class="rating-msg">"ich hab alles fertig gemacht"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('5-1',4,'gut','schlecht')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('5-1',4,'schlecht','schlecht')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-5-1-4"></span>
+        </div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext</div>
+      <div class="exercise-question">Schreibe den Befehl für einen Commit ohne Geltungsbereich. Das neue Feature heißt „Suchfunktion“ und die Beschreibung lautet „Suchfunktion hinzugefügt“.</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-5-1" placeholder="git commit ..." onkeydown="if(event.key==='Enter')checkFillblank('5-1','git commit -m &quot;feat: Suchfunktion hinzugefügt&quot;')">
+        <button class="fillblank-btn" onclick="checkFillblank('5-1','git commit -m &quot;feat: Suchfunktion hinzugefügt&quot;')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-5-1"></div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(4)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(6)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 6 -->
+<div class="chapter" id="chapter-6">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 6 &bull; Tägliche Arbeit</div>
+    <h2>.gitignore</h2>
+  </div>
+
+  <h3>Was gehört nicht ins Repository?</h3>
+  <p>Nicht alle Dateien sollen von Git verfolgt werden. Die <code>.gitignore</code>-Datei teilt Git mit, welche Dateien und Ordner ignoriert werden sollen:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Kategorie</th><th>Beispiele</th><th>Warum ignorieren?</th></tr>
+    <tr><td><strong>Secrets</strong></td><td><code>.env</code>, <code>secrets.json</code></td><td>Enthält Passwörter und API-Keys</td></tr>
+    <tr><td><strong>Abhängigkeiten</strong></td><td><code>node_modules/</code>, <code>venv/</code></td><td>Groß, wird automatisch installiert</td></tr>
+    <tr><td><strong>Build-Artefakte</strong></td><td><code>dist/</code>, <code>build/</code>, <code>*.class</code></td><td>Werden automatisch generiert</td></tr>
+    <tr><td><strong>IDE-Dateien</strong></td><td><code>.idea/</code>, <code>.vscode/</code></td><td>Persönliche Editor-Einstellungen</td></tr>
+    <tr><td><strong>OS-Dateien</strong></td><td><code>.DS_Store</code>, <code>Thumbs.db</code></td><td>System-Metadaten</td></tr>
+  </table></div>
+
+  <h3>Syntax der .gitignore</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>.gitignore Syntax</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Kommentare stehen in einer eigenen Zeile
+
+# Genau diese Datei
+datei.txt
+# Alle .log-Dateien
+*.log
+# Den ganzen Ordner
+ordner/
+# Ausnahme: diese Datei doch tracken
+!wichtig.log
+# temp in allen Unterordnern
+**/temp</code></pre>
+  </div>
+  <div class="callout callout-warn"><span class="callout-icon">⚠️</span><div class="callout-content">In einer <code>.gitignore</code> gilt <code>#</code> nur am <strong>Zeilenanfang</strong> als Kommentar. Ein Kommentar hinter einem Muster (z.B. <code>*.log # Logs</code>) wird als Teil des Musters gelesen, und die Regel greift dann nicht.</div>
+  </div>
+
+  <h3>Beispiel für ein Node.js-Projekt</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>.gitignore (Node.js)</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Abhängigkeiten
+node_modules/
+
+# Umgebungsvariablen (NIEMALS committen!)
+.env
+.env.local
+.env.production
+
+# Build-Output
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db</code></pre>
+  </div>
+
+  <h3>Bereits getrackte Datei entfernen</h3>
+  <p>Wenn du eine Datei versehentlich schon committet hast, genügt das Hinzufügen zur .gitignore nicht:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Datei aus Git-Tracking entfernen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Datei aus Git-Tracking entfernen (Datei bleibt lokal)
+git rm --cached .env
+
+# Eintrag in die .gitignore schreiben
+echo ".env" &gt;&gt; .gitignore
+
+# Dann .gitignore committen
+git add .gitignore
+git commit -m "chore: .env zu .gitignore hinzugefügt"</code></pre>
+  </div>
+  <div class="callout callout-danger"><span class="callout-icon">🚨</span><div class="callout-content"><strong>API-Keys auf GitHub</strong> sind ein ernstes Sicherheitsproblem! Bots scannen GitHub rund um die Uhr nach Keys. Wurde ein Secret committet, den Key sofort ungültig machen und neu erzeugen. <code>git rm --cached</code> entfernt ihn nur aus zukünftigen Commits, in der History bleibt er erhalten!</div></div>
+
+  <button class="complete-btn" id="complete-6" onclick="markComplete(6)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Welche Datei sollte auf KEINEN Fall in ein öffentliches Repository?</div>
+      <div class="quiz-options" id="quiz-6-1">
+        <div class="quiz-option" onclick="answerQuiz('6-1',0,2)"><span class="opt-icon">○</span>index.html</div>
+        <div class="quiz-option" onclick="answerQuiz('6-1',1,2)"><span class="opt-icon">○</span>README.md</div>
+        <div class="quiz-option" onclick="answerQuiz('6-1',2,2)"><span class="opt-icon">○</span>.env (mit API-Keys und Passwörtern)</div>
+        <div class="quiz-option" onclick="answerQuiz('6-1',3,2)"><span class="opt-icon">○</span>package.json</div>
+      </div>
+      <div class="quiz-explanation" id="exp-6-1">.env enthält oft Passwörter und API-Keys. Diese Secrets dürfen niemals auf GitHub landen! Trag sie immer zuerst in die .gitignore ein, bevor du deinen ersten Commit machst.</div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Checkliste: .gitignore einrichten</div>
+      <div class="exercise-question">Hake die Schritte ab wenn du sie erledigt hast:</div>
+      <div id="cl-6-1">
+        <div class="checklist-item" onclick="toggleCheck('cl-6-1',0)" id="cl-6-1-0"><div class="checklist-checkbox"></div><span class="checklist-label">node_modules/ in .gitignore eingetragen</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-6-1',1)" id="cl-6-1-1"><div class="checklist-checkbox"></div><span class="checklist-label">.env in .gitignore eingetragen</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-6-1',2)" id="cl-6-1-2"><div class="checklist-checkbox"></div><span class="checklist-label">*.log in .gitignore eingetragen</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-6-1',3)" id="cl-6-1-3"><div class="checklist-checkbox"></div><span class="checklist-label">git status prüfen - node_modules taucht nicht mehr auf</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-6-1',4)" id="cl-6-1-4"><div class="checklist-checkbox"></div><span class="checklist-label">.gitignore committen</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(5)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(7)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 7 -->
+<div class="chapter" id="chapter-7">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 7 &bull; Branching</div>
+    <h2>Branches verstehen</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 3: Branching</h4><p>Branches ermöglichen paralleles Arbeiten ohne den Hauptcode zu gefährden.</p></div>
+
+  <h3>Was ist ein Branch?</h3>
+  <p>Ein Branch ist eine <strong>beweglicher Verweis auf einen Commit</strong>. Du kannst neue Features entwickeln ohne den funktionierenden <code>main</code>-Branch zu beeinflussen.</p>
+  <div class="ascii-box">main:    A───B───────────────E
+                  \           /
+feature/login:    C───D──────</div>
+  <p>Im GitHub Flow soll <code>main</code> einen stabilen Stand enthalten. Änderungen entstehen in eigenen Branches und kommen per Pull Request in <code>main</code>.</p>
+
+  <h3>Branch-Befehle</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Branches verwalten</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Alle lokalen Branches anzeigen
+git branch
+
+# Neuen Branch erstellen
+git branch feature/user-login
+
+# Zu Branch wechseln
+git switch feature/user-login
+
+# Branch erstellen UND wechseln (empfohlen)
+git switch -c feature/user-login
+
+# Branch löschen (nach dem Merge)
+git branch -d feature/user-login
+
+# Branch umbenennen
+git branch -m alter-name neuer-name</code></pre>
+  </div>
+
+  <h3>Namenskonventionen für Branches</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Präfix</th><th>Verwendung</th><th>Beispiel</th></tr>
+    <tr><td><code>feature/</code></td><td>Neues Feature entwickeln</td><td>feature/user-login</td></tr>
+    <tr><td><code>fix/</code></td><td>Bug beheben</td><td>fix/logout-bug</td></tr>
+    <tr><td><code>hotfix/</code></td><td>Kritischer Fix für Produktion</td><td>hotfix/security-patch</td></tr>
+    <tr><td><code>refactor/</code></td><td>Code-Umstrukturierung</td><td>refactor/auth-module</td></tr>
+    <tr><td><code>docs/</code></td><td>Dokumentation</td><td>docs/api-readme</td></tr>
+  </table></div>
+
+  <h3>Branch-Informationen</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Status und Verlauf</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Aktuellen Branch sehen
+git branch
+
+# Alle Branches (lokal + remote)
+git branch -a
+
+# Branch-Verlauf mit Graph
+git log --oneline --graph --all</code></pre>
+  </div>
+
+  <button class="complete-btn" id="complete-7" onclick="markComplete(7)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext</div>
+      <div class="exercise-question">Erstelle einen neuen Branch 'feature/dark-mode' und wechsle sofort dorthin</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-7-1" placeholder="git ..." onkeydown="if(event.key==='Enter')checkFillblank('7-1','git switch -c feature/dark-mode')">
+        <button class="fillblank-btn" onclick="checkFillblank('7-1','git switch -c feature/dark-mode')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-7-1"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Wo committest du eine Änderung, die im GitHub Flow per Pull Request nach main soll?</div>
+      <div class="quiz-options" id="quiz-7-1">
+        <div class="quiz-option" onclick="answerQuiz('7-1',0,0)"><span class="opt-icon">○</span>Auf einem eigenen Branch für die Änderung</div>
+        <div class="quiz-option" onclick="answerQuiz('7-1',1,0)"><span class="opt-icon">○</span>Auf develop - niemals main</div>
+        <div class="quiz-option" onclick="answerQuiz('7-1',2,0)"><span class="opt-icon">○</span>main - das ist der Hauptbranch</div>
+        <div class="quiz-option" onclick="answerQuiz('7-1',3,0)"><span class="opt-icon">○</span>Auf gar keinem Branch sollte man direkt committen</div>
+      </div>
+      <div class="quiz-explanation" id="exp-7-1">Du committest auf einem eigenen Branch, etwa für ein Feature, einen Bugfix oder eine Doku-Änderung. Im Pull Request kann das Team die Änderung besprechen und prüfen, bevor sie nach main kommt.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(6)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(8)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 8 -->
+<div class="chapter" id="chapter-8">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 8 &bull; Branching</div>
+    <h2>GitHub Flow</h2>
+  </div>
+
+  <h3>Der GitHub Flow in 6 Schritten</h3>
+  <p>GitHub Flow ist ein einfacher, effektiver Workflow für Teams:</p>
+  <div class="ascii-box">1. main aktualisieren   →  git switch main && git pull
+2. Branch erstellen     →  git switch -c feature/user-profile
+3. Commits machen       →  git add . && git commit -m "..."
+4. Branch pushen        →  git push -u origin feature/user-profile
+5. Pull Request         →  Auf GitHub PR erstellen, Review
+6. Merge &amp; Aufräumen   →  merge + git branch -d feature/...</div>
+
+  <h3>Schritt für Schritt</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 1-2: Vorbereitung</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Immer mit aktuellem main starten
+git switch main
+git pull
+
+# Feature-Branch erstellen
+git switch -c feature/user-profile</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 3-4: Entwickeln und pushen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Arbeiten und committen
+git add .
+git commit -m "feat: Benutzerprofil-Seite erstellt"
+
+# ... weiterarbeiten, dann wieder add + commit ...
+git add .
+git commit -m "feat: Avatar-Upload hinzugefügt"
+
+# Branch zum ersten Mal pushen (-u setzt Upstream)
+git push -u origin feature/user-profile</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 5: Pull Request auf GitHub</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># GitHub zeigt "Compare & pull request" gegebenenfalls als Banner
+# PR erstellen: Titel + Beschreibung + Reviewer zuweisen
+# Nach Review und Approval: "Merge pull request"</code></pre>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header"><span>Schritt 6: Aufräumen nach dem Merge</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Zurück zu main wechseln
+git switch main
+
+# Aktuellen Stand holen (enthält jetzt den Merge)
+git pull
+
+# Lokalen Branch löschen
+git branch -d feature/user-profile</code></pre>
+  </div>
+
+  <p>Über <strong>Delete branch</strong> kannst du den Remote-Branch nach dem Merge entfernen. Nach einem Squash- oder Rebase-Merge kann <code>git branch -d</code> das lokale Löschen ablehnen. Prüfe dann, ob der PR gemergt wurde und alle gewünschten Änderungen enthalten sind, bevor du den lokalen Branch gezielt mit <code>git branch -D &lt;branch&gt;</code> entfernst.</p>
+
+  <h3>Wichtige Regeln</h3>
+  <ul>
+    <li><strong>Nie direkt auf main committen</strong></li>
+    <li>Branches klein halten (1 Feature = 1 Branch)</li>
+    <li>Bei Bedarf mit dem aktuellen Stand synchronisieren: <code>git fetch origin</code>, dann auf dem Arbeitsbranch <code>git merge origin/main</code></li>
+    <li>Merge-Konflikte vor dem Zusammenführen lösen.</li>
+  </ul>
+
+  <button class="complete-btn" id="complete-8" onclick="markComplete(8)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Reihenfolge sortieren</div>
+      <div class="exercise-question">Bringe die GitHub-Flow-Schritte in die richtige Reihenfolge</div>
+      <div class="sort-area">
+        <div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Klicke die Schritte in der richtigen Reihenfolge:</p>
+          <div class="sort-items" id="sort-8-1-items">
+            <div class="sort-item" onclick="clickSortItem('8-1',0)">Pull Request erstellen</div>
+            <div class="sort-item" onclick="clickSortItem('8-1',1)">Feature-Branch erstellen</div>
+            <div class="sort-item" onclick="clickSortItem('8-1',2)">Review abwarten, mergen und Branch aufräumen</div>
+            <div class="sort-item" onclick="clickSortItem('8-1',3)">Commits auf dem Branch machen</div>
+            <div class="sort-item" onclick="clickSortItem('8-1',4)">Zu main wechseln und mit git pull aktualisieren</div>
+            <div class="sort-item" onclick="clickSortItem('8-1',5)">Branch auf GitHub pushen</div>
+          </div>
+        </div>
+        <div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Richtige Reihenfolge:</p>
+          <div class="sort-slots" id="sort-8-1-slots">
+            <div class="sort-slot" id="sort-8-1-slot-0" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">1.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+            <div class="sort-slot" id="sort-8-1-slot-1" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">2.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+            <div class="sort-slot" id="sort-8-1-slot-2" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">3.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+            <div class="sort-slot" id="sort-8-1-slot-3" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">4.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+            <div class="sort-slot" id="sort-8-1-slot-4" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">5.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+            <div class="sort-slot" id="sort-8-1-slot-5" data-placeholder="Klicke einen Schritt..."><span class="sort-slot-num">6.</span><span class="slot-text">Klicke einen Schritt...</span></div>
+          </div>
+          <button class="sort-check-btn" onclick="checkSort('8-1',[4,1,3,5,0,2])">Prüfen</button>
+          <button class="sort-reset-btn" onclick="resetSort('8-1',6)">Zurücksetzen</button>
+          <div class="sort-feedback" id="sort-feedback-8-1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext</div>
+      <div class="exercise-question">Pushe den aktuellen Branch <code>feature/login</code> zu <code>origin</code> und setze dabei den Upstream.</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-8-1" placeholder="git push ..." onkeydown="if(event.key==='Enter')checkFillblank('8-1','git push -u origin feature/login')">
+        <button class="fillblank-btn" onclick="checkFillblank('8-1','git push -u origin feature/login')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-8-1"></div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(7)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(9)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 9 -->
+<div class="chapter" id="chapter-9">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 9 &bull; Branching</div>
+    <h2>Merge-Konflikte</h2>
+  </div>
+
+  <h3>Was ist ein Merge-Konflikt?</h3>
+  <p>Ein Merge-Konflikt entsteht, wenn Git Änderungen nicht automatisch zusammenführen kann. Ein typischer Fall sind unterschiedliche Änderungen an derselben Zeile in zwei Branches.</p>
+  <div class="ascii-box">Person A ändert Zeile 5:  "Hallo Welt!"
+Person B ändert Zeile 5:  "Willkommen im Team!"
+                                    |
+                               Merge-Konflikt!</div>
+
+  <h3>So sehen Konflikt-Marker aus</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>datei.txt mit Konflikt</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Hallo Welt!
+=======
+Willkommen im Team!
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/greeting</code></pre>
+  </div>
+  <ul>
+    <li><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code>: Deine aktuelle Version (aktueller Branch)</li>
+    <li><code>=======</code>: Trenner zwischen den Versionen</li>
+    <li><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/greeting</code>: Version aus dem anderen Branch</li>
+  </ul>
+
+  <h3>Konflikte Schritt für Schritt lösen</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Konflikt lösen</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># 1. Status: welche Dateien haben Konflikte?
+git status
+# "both modified: datei.txt"
+
+# 2. Datei öffnen und Konflikt manuell lösen
+#    (Im Editor: Marker löschen, gewünschten Text behalten)
+
+# 3. Gelöste Datei zur Staging Area hinzufügen
+git add datei.txt
+
+# 4. Merge abschließen
+git commit -m "merge: Begrüßungstext zusammengeführt"</code></pre>
+  </div>
+
+  <h3>Drei Optionen beim Lösen</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Option</th><th>Vorgehen</th></tr>
+    <tr><td>Eigene Version behalten</td><td>Alles von <code>=======</code> bis <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> sowie die Zeile <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> löschen</td></tr>
+    <tr><td>Andere Version übernehmen</td><td>Alles von <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> bis <code>=======</code> sowie die Zeile <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> löschen</td></tr>
+    <tr><td>Beide Versionen kombinieren</td><td>Alle Marker löschen, Text manuell zusammenführen</td></tr>
+  </table></div>
+
+  <h3>Konflikte vermeiden</h3>
+  <ul>
+    <li>Regelmäßig den aktuellen <code>main</code> in den Feature-Branch mergen</li>
+    <li>Branches klein und kurzlebig halten</li>
+    <li>Klare Aufgabenverteilung im Team</li>
+    <li>Notausgang: <code>git merge --abort</code> bricht einen Merge mit Konflikten ab</li>
+  </ul>
+
+  <button class="complete-btn" id="complete-9" onclick="markComplete(9)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Interaktive Konfliktlösung</div>
+      <div class="exercise-question">Löse diesen Merge-Konflikt. Der finale Text soll nur "Willkommen im Team!" enthalten. Lösche alle Konflikt-Marker (&lt;&lt;&lt;&lt;&lt;&lt;&lt;, =======, &gt;&gt;&gt;&gt;&gt;&gt;&gt;) und die nicht gewünschte Version.</div>
+      <textarea class="conflict-textarea" id="conflict-9-1">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Hallo Welt!
+=======
+Willkommen im Team!
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/greeting</textarea>
+      <button class="conflict-check-btn" onclick="checkConflict('9-1','Willkommen im Team!')">Prüfen</button>
+      <div class="conflict-feedback" id="cf-9-1"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Ein Merge ist wegen eines Konflikts noch nicht abgeschlossen. Mit welchem Befehl brichst du ihn ab?</div>
+      <div class="quiz-options" id="quiz-9-1">
+        <div class="quiz-option" onclick="answerQuiz('9-1',0,2)"><span class="opt-icon">○</span>git stop</div>
+        <div class="quiz-option" onclick="answerQuiz('9-1',1,2)"><span class="opt-icon">○</span>git cancel</div>
+        <div class="quiz-option" onclick="answerQuiz('9-1',2,2)"><span class="opt-icon">○</span>git merge --abort</div>
+        <div class="quiz-option" onclick="answerQuiz('9-1',3,2)"><span class="opt-icon">○</span>git reset merge</div>
+      </div>
+      <div class="quiz-explanation" id="exp-9-1">git merge --abort bricht den laufenden Merge ab. Wenn es beim Start uncommittete Änderungen gab, kann Git den vorherigen Zustand unter Umständen nicht vollständig wiederherstellen.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(8)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(10)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 10 -->
+<div class="chapter" id="chapter-10">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 10 &bull; Zusammenarbeit</div>
+    <h2>Pull Requests</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 4: Zusammenarbeit</h4><p>Pull Requests, Code Reviews und Issues sind die Werkzeuge für effektive Team-Zusammenarbeit auf GitHub.</p></div>
+
+  <h3>Was ist ein Pull Request?</h3>
+  <p>Ein Pull Request (PR) ist eine <strong>Anfrage</strong>: "Ich habe etwas fertig entwickelt &ndash; bitte schau es an und füge es in main ein." Der PR ist gleichzeitig ein <strong>Gesprächsort</strong> wo das Team kommentieren, Fragen stellen, Vorschläge machen und Code genehmigen kann.</p>
+
+  <h3>PR erstellen</h3>
+  <ol>
+    <li>Branch auf GitHub pushen: <code>git push -u origin feature/mein-feature</code></li>
+    <li>GitHub zeigt ein Banner: <strong>"Compare &amp; pull request"</strong> &ndash; klicken</li>
+    <li>Titel und Beschreibung eintragen</li>
+    <li>Reviewer zuweisen</li>
+    <li><strong>"Create pull request"</strong> klicken</li>
+  </ol>
+
+  <h3>Was gehört in eine gute PR-Beschreibung?</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>PR-Vorlage</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-markdown">## Was wurde gemacht?
+- Benutzer-Login mit E-Mail und Passwort implementiert
+- Passwort-Validierung (min. 8 Zeichen)
+
+## Wie testen?
+1. `npm start` ausführen
+2. /login aufrufen
+3. Mit test@test.de / password123 einloggen
+
+## Screenshots
+[Screenshot der Login-Seite]
+
+Closes #23</code></pre>
+  </div>
+
+  <h3>PR-Tabs verstehen</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Tab</th><th>Inhalt</th></tr>
+    <tr><td><strong>Conversation</strong></td><td>Kommentare, Review-Zusammenfassungen, Aktivität</td></tr>
+    <tr><td><strong>Commits</strong></td><td>Alle Commits in diesem PR</td></tr>
+    <tr><td><strong>Files changed</strong></td><td>Diff-Ansicht aller Änderungen (grün=hinzugefügt, rot=entfernt)</td></tr>
+    <tr><td><strong>Checks</strong></td><td>Status von GitHub Actions (Tests, Linting etc.)</td></tr>
+  </table></div>
+
+  <h3>Draft PRs</h3>
+  <p>Mit <strong>Draft PRs</strong> kannst du frühe Arbeit teilen und Feedback einholen, ohne dass jemand mergen kann. Perfekt für "Hier ist mein Ansatz &ndash; was denkt ihr?"</p>
+
+  <button class="complete-btn" id="complete-10" onclick="markComplete(10)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Checkliste: PR vorbereiten</div>
+      <div class="exercise-question">Prüfe diese Punkte bevor du einen PR erstellst:</div>
+      <div id="cl-10-1">
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',0)" id="cl-10-1-0"><div class="checklist-checkbox"></div><span class="checklist-label">Zielbranch stimmt und mögliche Merge-Konflikte sind geprüft</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',1)" id="cl-10-1-1"><div class="checklist-checkbox"></div><span class="checklist-label">Code funktioniert und wurde lokal getestet</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',2)" id="cl-10-1-2"><div class="checklist-checkbox"></div><span class="checklist-label">Keine node_modules oder .env committed</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',3)" id="cl-10-1-3"><div class="checklist-checkbox"></div><span class="checklist-label">Commit-Messages sind verständlich</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',4)" id="cl-10-1-4"><div class="checklist-checkbox"></div><span class="checklist-label">PR-Beschreibung erklärt WAS und WARUM</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-10-1',5)" id="cl-10-1-5"><div class="checklist-checkbox"></div><span class="checklist-label">Zugehöriges Issue verlinkt (Closes #Nr)</span></div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Wie verknüpfst du Issue #42 in der Beschreibung eines PRs zum Standard-Branch, damit GitHub das Issue beim Merge automatisch schließt?</div>
+      <div class="quiz-options" id="quiz-10-1">
+        <div class="quiz-option" onclick="answerQuiz('10-1',0,1)"><span class="opt-icon">○</span>In der PR-Beschreibung "Schließt #42" schreiben</div>
+        <div class="quiz-option" onclick="answerQuiz('10-1',1,1)"><span class="opt-icon">○</span>In der PR-Beschreibung "Closes #42" schreiben</div>
+        <div class="quiz-option" onclick="answerQuiz('10-1',2,1)"><span class="opt-icon">○</span>Nur "#42" in die PR-Beschreibung schreiben</div>
+        <div class="quiz-option" onclick="answerQuiz('10-1',3,1)"><span class="opt-icon">○</span>In der PR-Beschreibung "@42" schreiben</div>
+      </div>
+      <div class="quiz-explanation" id="exp-10-1">Schreibe "Closes #42", "Fixes #42" oder "Resolves #42" in die PR-Beschreibung. GitHub schließt das Issue automatisch, wenn der PR in den Standard-Branch (meist main) gemergt wird. Wichtig: Nur die englischen Schlüsselwörter funktionieren (close, fix, resolve und ihre Formen), „Schließt #42“ wird nicht erkannt.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(9)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(11)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 11 -->
+<div class="chapter" id="chapter-11">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 11 &bull; Zusammenarbeit</div>
+    <h2>Code Reviews</h2>
+  </div>
+
+  <h3>Warum sind Code Reviews wichtig?</h3>
+  <ul>
+    <li><strong>Fehler finden</strong> bevor sie in Produktion kommen</li>
+    <li><strong>Wissen teilen</strong> im Team &ndash; alle lernen voneinander</li>
+    <li><strong>Code-Qualität</strong> sicherstellen und konsistent halten</li>
+    <li><strong>Bus-Faktor</strong> erhöhen &ndash; niemand ist die einzige Person, die einen Teil des Codes versteht</li>
+  </ul>
+
+  <h3>Als Reviewer: So gehst du vor</h3>
+  <ol>
+    <li>Im PR-Tab <strong>"Files changed"</strong> öffnen</li>
+    <li>Mit der Maus über eine Zeile fahren und auf das <strong>+</strong> klicken, um einen Kommentar hinzuzufügen</li>
+    <li>Mehrere Kommentare als "Start a review" sammeln</li>
+    <li>Review abschließen: "Review changes" → Zusammenfassung schreiben → Entscheidung</li>
+  </ol>
+  <div class="table-wrap"><table>
+    <tr><th>Review-Option</th><th>Bedeutung</th><th>Wann?</th></tr>
+    <tr><td>Comment &#128172;</td><td>Neutraler Kommentar</td><td>Fragen, Anmerkungen ohne Blockierung</td></tr>
+    <tr><td>Approve &#10003;</td><td>Genehmigt</td><td>Aus Sicht des Reviewers bereit für den Merge</td></tr>
+    <tr><td>Request changes &#10007;</td><td>Änderungen erforderlich</td><td>Probleme die vor dem Merge behoben werden müssen</td></tr>
+  </table></div>
+
+  <p>Branch-Regeln können Reviews und Statuschecks verlangen. Ob „Request changes“ den Merge blockiert, hängt von diesen Regeln und den Berechtigungen ab.</p>
+
+  <h3>Gute Review-Kommentare schreiben</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Kommentar-Präfixe</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-markdown">nit: Tippfehler 'sucessful' → 'successful'
+suggestion: Könnte man mit Array.filter() lösen - lesbarer. Aber die aktuelle Lösung ist auch ok.
+must: Hier fehlt die Fehlerbehandlung - wenn die API nicht antwortet, stürzt die App ab.</code></pre>
+  </div>
+  <ul>
+    <li><code>nit:</code> Kleine Anmerkung (nitpick), optional zu lösen</li>
+    <li><code>suggestion:</code> Verbesserungsvorschlag, nicht zwingend</li>
+    <li><code>must:</code> Muss behoben werden vor dem Merge</li>
+  </ul>
+
+  <h3>Als Autor: So reagierst du</h3>
+  <ul>
+    <li>Auf <strong>jeden Kommentar antworten</strong> (auch wenn nur "Guter Punkt, erledigt!")</li>
+    <li>Änderungen committen und pushen (der PR aktualisiert sich automatisch)</li>
+    <li>Bei gelösten Kommentaren auf "Resolve conversation" klicken</li>
+    <li>Reviewer um erneutes Review bitten</li>
+  </ul>
+
+  <div class="callout callout-info"><span class="callout-icon">💡</span><div class="callout-content"><strong>Code Reviews sind keine Kritik an der Person</strong>, sondern am Code. Halte Kommentare konstruktiv und freundlich. „Wir“ statt „du“ hilft: „Wir könnten hier …“ statt „Du hast hier falsch …“</div></div>
+
+  <button class="complete-btn" id="complete-11" onclick="markComplete(11)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Review-Kommentare bewerten</div>
+      <div class="exercise-question">Bewertet diese Review-Kommentare als "Gut" oder "Schlecht":</div>
+      <div id="rating-11-1">
+        <div class="rating-item" id="ri-11-1-3">
+          <span class="rating-msg">"nit: Tippfehler 'sucessful' → 'successful'"</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('11-1',3,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('11-1',3,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-11-1-3"></span>
+        </div>
+        <div class="rating-item" id="ri-11-1-1">
+          <span class="rating-msg">"suggestion: Könnte man mit Array.filter() lösen - lesbarer. Aber die aktuelle Lösung ist auch ok."</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('11-1',1,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('11-1',1,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-11-1-1"></span>
+        </div>
+        <div class="rating-item" id="ri-11-1-0">
+          <span class="rating-msg">"Das ist falsch."</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('11-1',0,'gut','schlecht')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('11-1',0,'schlecht','schlecht')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-11-1-0"></span>
+        </div>
+        <div class="rating-item" id="ri-11-1-4">
+          <span class="rating-msg">"must: Hier fehlt die Fehlerbehandlung - wenn die API nicht antwortet, stürzt die App ab."</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('11-1',4,'gut','gut')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('11-1',4,'schlecht','gut')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-11-1-4"></span>
+        </div>
+        <div class="rating-item" id="ri-11-1-2">
+          <span class="rating-msg">"Wieso machst du das so? Das macht keinen Sinn."</span>
+          <div class="rating-buttons">
+            <button class="rating-btn gut" onclick="rateItem('11-1',2,'gut','schlecht')">Gut</button>
+            <button class="rating-btn schlecht" onclick="rateItem('11-1',2,'schlecht','schlecht')">Schlecht</button>
+          </div>
+          <span class="rating-result" id="rr-11-1-2"></span>
+        </div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Wann wählt man "Request changes" beim Review?</div>
+      <div class="quiz-options" id="quiz-11-1">
+        <div class="quiz-option" onclick="answerQuiz('11-1',0,3)"><span class="opt-icon">○</span>Wenn man einen Vorschlag hat aber es optional ist</div>
+        <div class="quiz-option" onclick="answerQuiz('11-1',1,3)"><span class="opt-icon">○</span>Wenn man selbst keine Zeit hatte alles zu lesen</div>
+        <div class="quiz-option" onclick="answerQuiz('11-1',2,3)"><span class="opt-icon">○</span>Immer, damit der Autor mehr Arbeit investiert</div>
+        <div class="quiz-option" onclick="answerQuiz('11-1',3,3)"><span class="opt-icon">○</span>Wenn Probleme vorhanden sind die vor dem Merge behoben werden müssen</div>
+      </div>
+      <div class="quiz-explanation" id="exp-11-1">Mit „Request changes“ markierst du Punkte, die vor dem Merge behoben werden sollen. Ob GitHub den Merge technisch blockiert, hängt von den geltenden Branch-Regeln und den Berechtigungen ab. Für optionale Hinweise eignet sich „Comment“.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(10)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(12)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 12 -->
+<div class="chapter" id="chapter-12">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 12 &bull; Zusammenarbeit</div>
+    <h2>Issues</h2>
+  </div>
+
+  <h3>Was sind Issues?</h3>
+  <p>Ein <strong>Issue</strong> ist ein Eintrag in GitHub für Bugs, Feature-Anfragen, Fragen oder technische Schulden. Issues sind die zentrale Aufgabenverwaltung eines Projekts.</p>
+
+  <h3>Ein gutes Bug-Issue schreiben</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Bug-Issue Vorlage</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-markdown">## Beschreibung
+Login schlägt fehl wenn die E-Mail Großbuchstaben enthält.
+
+## Schritte zum Reproduzieren
+1. /login aufrufen
+2. E-Mail mit Großbuchstaben eingeben: "Max@test.de"
+3. Passwort eingeben
+4. Auf "Login" klicken
+
+## Erwartetes Verhalten
+Login funktioniert unabhängig von Groß-/Kleinschreibung.
+
+## Tatsächliches Verhalten
+Fehlermeldung: "Benutzer nicht gefunden"
+
+## Umgebung
+- Browser: Chrome 121
+- OS: Windows 11</code></pre>
+  </div>
+
+  <h3>Feature-Requests</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Feature-Issue Vorlage</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-markdown">## Feature-Anfrage: Dunkel-Modus
+
+## Warum wird das benötigt?
+Nutzer arbeiten oft abends - helles Interface ist anstrengend.
+
+## Vorschlag
+Toggle in der Navigationsbar. Präferenz in localStorage speichern.
+
+## Alternativen
+CSS prefers-color-scheme Media Query als Fallback.</code></pre>
+  </div>
+
+  <h3>Issues organisieren</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Element</th><th>Beschreibung</th></tr>
+    <tr><td><strong>Assignees</strong></td><td>Wer ist für das Issue zuständig?</td></tr>
+    <tr><td><strong>Labels</strong></td><td>Kategorisierung (bug, enhancement, good first issue...)</td></tr>
+    <tr><td><strong>Milestone</strong></td><td>Welchem Sprint / welcher Version gehört es an?</td></tr>
+    <tr><td><strong>Closes #42</strong></td><td>In PR-Beschreibung: Issue beim Merge in den Standard-Branch automatisch schließen</td></tr>
+  </table></div>
+
+  <h3>Standard Labels</h3>
+  <ul>
+    <li><span style="color:#f85149">bug</span> &ndash; Etwas funktioniert nicht</li>
+    <li><span style="color:#a2eeef">enhancement</span> &ndash; Neues Feature oder Verbesserung</li>
+    <li><span style="color:#a371f7">good first issue</span> &ndash; Für Einsteiger geeignet</li>
+    <li><span style="color:#2ea891">help wanted</span> &ndash; Hilfe erwünscht</li>
+    <li><span style="color:#ffffff">wontfix</span> &ndash; Wird nicht behoben</li>
+  </ul>
+
+  <h3>Querverweise</h3>
+  <ul>
+    <li><code>#42</code> in einem Kommentar erzeugt einen klickbaren Link zu Issue #42</li>
+    <li><code>@username</code> sendet eine Benachrichtigung an den Benutzer</li>
+  </ul>
+
+  <button class="complete-btn" id="complete-12" onclick="markComplete(12)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Ein Issue beschreibt "Login schlägt fehl wenn E-Mail Großbuchstaben hat". Welches Standard-Label beschreibt die Art dieses Issues am besten?</div>
+      <div class="quiz-options" id="quiz-12-1">
+        <div class="quiz-option" onclick="answerQuiz('12-1',0,0)"><span class="opt-icon">○</span>bug</div>
+        <div class="quiz-option" onclick="answerQuiz('12-1',1,0)"><span class="opt-icon">○</span>enhancement</div>
+        <div class="quiz-option" onclick="answerQuiz('12-1',2,0)"><span class="opt-icon">○</span>good first issue</div>
+        <div class="quiz-option" onclick="answerQuiz('12-1',3,0)"><span class="opt-icon">○</span>documentation</div>
+      </div>
+      <div class="quiz-explanation" id="exp-12-1">Das ist eindeutig ein Bug &ndash; etwas funktioniert nicht wie erwartet. "enhancement" wäre für neue Features, "good first issue" für Einsteiger-freundliche Aufgaben.</div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Checkliste: Vollständiges Bug-Issue erstellen</div>
+      <div class="exercise-question">Hake ab wenn du die Schritte erledigt hast:</div>
+      <div id="cl-12-1">
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',0)" id="cl-12-1-0"><div class="checklist-checkbox"></div><span class="checklist-label">Klaren, beschreibenden Titel gewählt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',1)" id="cl-12-1-1"><div class="checklist-checkbox"></div><span class="checklist-label">Schritte zum Reproduzieren beschrieben</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',2)" id="cl-12-1-2"><div class="checklist-checkbox"></div><span class="checklist-label">Erwartetes Verhalten erklärt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',3)" id="cl-12-1-3"><div class="checklist-checkbox"></div><span class="checklist-label">Tatsächliches Verhalten beschrieben</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',4)" id="cl-12-1-4"><div class="checklist-checkbox"></div><span class="checklist-label">Label 'bug' hinzugefügt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-12-1',5)" id="cl-12-1-5"><div class="checklist-checkbox"></div><span class="checklist-label">Dir selbst als Assignee zugewiesen</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(11)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(13)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 13 -->
+<div class="chapter" id="chapter-13">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 13 &bull; Organisation</div>
+    <h2>Projects &amp; Boards</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 5: Organisation</h4><p>GitHub Projects, Labels, Milestones und Team-Berechtigungen für strukturiertes Projektmanagement.</p></div>
+
+  <h3>Was ist GitHub Projects?</h3>
+  <p>GitHub Projects organisiert Issues, Pull Requests und Entwurfs-Issues in Board-, Tabellen- und Roadmap-Ansichten. Im Board lassen sich die Karten zwischen Statusspalten verschieben.</p>
+  <div class="ascii-box">| Backlog        | Todo         | In Progress  | In Review    | Done         |
+|----------------|--------------|--------------|--------------|--------------|
+| Issue #8       | Issue #5     | Issue #3     | Issue #1     | Issue #7     |
+| Fix: Header    | Dark Mode    | Login Page   | PR Review    | Setup CI     |
+| Issue #9       | Issue #6     | Issue #4     |              |              |
+| API Docs       | Unit Tests   | User Profile |              |              |</div>
+
+  <h3>Project erstellen</h3>
+  <ol>
+    <li>Im Profil oder auf der Organisationsseite <strong>Projects → New project</strong> wählen</li>
+    <li>Unter <strong>Start from scratch</strong> das Layout <strong>Board</strong> wählen</li>
+    <li>Namen eingeben und erstellen</li>
+    <li>Spalten anpassen</li>
+  </ol>
+
+  <h3>Empfohlene Spalten</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Spalte</th><th>Bedeutung</th></tr>
+    <tr><td>Backlog</td><td>Alle geplanten Issues noch nicht im aktuellen Sprint</td></tr>
+    <tr><td>Todo</td><td>Im aktuellen Sprint, noch nicht begonnen</td></tr>
+    <tr><td>In Progress</td><td>Aktuell in Bearbeitung</td></tr>
+    <tr><td>In Review</td><td>PR erstellt, wartet auf Review</td></tr>
+    <tr><td>Done</td><td>Gemergt und abgeschlossen</td></tr>
+  </table></div>
+
+  <h3>Sprint-Planung mit GitHub Projects</h3>
+  <ul>
+    <li><strong>Montag:</strong> Sprint-Planung &ndash; Issues aus Backlog in Todo verschieben</li>
+    <li><strong>Woche:</strong> Issues von Todo → In Progress wenn man anfängt</li>
+    <li><strong>PR erstellt:</strong> Issue nach In Review verschieben</li>
+    <li><strong>Merge:</strong> Aktive Workflows können den gemergten PR und das geschlossene Issue jeweils nach Done verschieben</li>
+  </ul>
+
+  <h3>Ansichten in GitHub Projects</h3>
+  <ul>
+    <li><strong>Board:</strong> Klassisches Kanban-Board</li>
+    <li><strong>Table:</strong> Tabellarische Ansicht mit allen Feldern</li>
+    <li><strong>Roadmap:</strong> Zeitliche Darstellung auf einer Timeline</li>
+  </ul>
+
+  <div class="callout callout-info"><span class="callout-icon">💡</span><div class="callout-content"><strong>Custom Fields</strong> in GitHub Projects ermöglichen z.B. ein Priority-Feld (Hoch/Mittel/Niedrig), Story Points, oder beliebige andere Metadaten pro Issue.</div></div>
+
+  <button class="complete-btn" id="complete-13" onclick="markComplete(13)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Checkliste: GitHub Project einrichten</div>
+      <div class="exercise-question">Richte ein vollständiges GitHub Project ein:</div>
+      <div id="cl-13-1">
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',0)" id="cl-13-1-0"><div class="checklist-checkbox"></div><span class="checklist-label">Neues Project vom Typ Board erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',1)" id="cl-13-1-1"><div class="checklist-checkbox"></div><span class="checklist-label">Spalten Backlog/Todo/In Progress/Done erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',2)" id="cl-13-1-2"><div class="checklist-checkbox"></div><span class="checklist-label">Mindestens 3 Issues zum Board hinzugefügt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',3)" id="cl-13-1-3"><div class="checklist-checkbox"></div><span class="checklist-label">Priority-Feld (Hoch/Mittel/Niedrig) hinzugefügt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',4)" id="cl-13-1-4"><div class="checklist-checkbox"></div><span class="checklist-label">Einem Issue Priorität 'Hoch' zugewiesen</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-13-1',5)" id="cl-13-1-5"><div class="checklist-checkbox"></div><span class="checklist-label">Eine Karte von Todo nach In Progress verschoben</span></div>
+      </div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Wozu dient die "Roadmap"-Ansicht in GitHub Projects?</div>
+      <div class="quiz-options" id="quiz-13-1">
+        <div class="quiz-option" onclick="answerQuiz('13-1',0,1)"><span class="opt-icon">○</span>Um Team-Mitglieder zu verwalten</div>
+        <div class="quiz-option" onclick="answerQuiz('13-1',1,1)"><span class="opt-icon">○</span>Um Aufgaben zeitlich auf einer Zeitleiste darzustellen</div>
+        <div class="quiz-option" onclick="answerQuiz('13-1',2,1)"><span class="opt-icon">○</span>Um den Quellcode visuell darzustellen</div>
+        <div class="quiz-option" onclick="answerQuiz('13-1',3,1)"><span class="opt-icon">○</span>Um die Commit-History anzuzeigen</div>
+      </div>
+      <div class="quiz-explanation" id="exp-13-1">Die Roadmap positioniert Issues, Pull Requests und Entwürfe anhand von Datums- oder Iterationsfeldern. Zugehörige Milestones lassen sich zusätzlich als vertikale Marker einblenden.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(12)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(14)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 14 -->
+<div class="chapter" id="chapter-14">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 14 &bull; Organisation</div>
+    <h2>Labels &amp; Milestones</h2>
+  </div>
+
+  <h3>Labels: Farbige Tags für Issues</h3>
+  <p>Labels helfen dabei Issues und PRs zu kategorisieren und schnell zu filtern.</p>
+
+  <h3>Standard-Labels</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Label</th><th>Bedeutung</th></tr>
+    <tr><td>bug</td><td>Etwas funktioniert nicht wie erwartet</td></tr>
+    <tr><td>documentation</td><td>Verbesserungen oder Ergänzungen der Doku</td></tr>
+    <tr><td>duplicate</td><td>Dieses Issue existiert bereits</td></tr>
+    <tr><td>enhancement</td><td>Neues Feature oder Verbesserung</td></tr>
+    <tr><td>good first issue</td><td>Gut geeignet für Einsteiger</td></tr>
+    <tr><td>help wanted</td><td>Hilfe erwünscht</td></tr>
+    <tr><td>invalid</td><td>Ungültig</td></tr>
+    <tr><td>question</td><td>Weitere Informationen benötigt</td></tr>
+    <tr><td>wontfix</td><td>Wird nicht behoben</td></tr>
+  </table></div>
+
+  <h3>Eigene Labels erstellen</h3>
+  <p>Gehe zu <strong>Issues → Labels → New label</strong>. Sinnvolle eigene Labels:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Kategorie</th><th>Labels</th></tr>
+    <tr><td>Priorität</td><td>priorität: kritisch, priorität: hoch, priorität: mittel, priorität: niedrig</td></tr>
+    <tr><td>Bereich</td><td>bereich: frontend, bereich: backend, bereich: datenbank</td></tr>
+    <tr><td>Status</td><td>status: blockiert, status: in-review, status: on-hold</td></tr>
+  </table></div>
+
+  <h3>Milestones: Ziele und Fortschritt</h3>
+  <p>Ein <strong>Milestone</strong> gruppiert Issues und Pull Requests eines Repositorys, etwa für eine Version oder einen Sprint. Das Fälligkeitsdatum ist optional. GitHub zeigt den Fortschritt anhand der geschlossenen Einträge.</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Milestone Beispiel</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-text">Milestone: Version 1.0
+Deadline:  31. März 2027
+Fortschritt: 8/10 Issues geschlossen (80%)
+
+Issues:
+  ✓ Login implementieren
+  ✓ Registrierung implementieren
+  ✓ Passwort vergessen
+  ✓ Profil-Seite
+  ✓ Avatar-Upload
+  ✓ E-Mail-Verifizierung
+  ✓ Admin-Panel
+  ✓ Deployment
+  ○ Performance-Optimierung
+  ○ Dokumentation</code></pre>
+  </div>
+
+  <h3>Milestone erstellen</h3>
+  <ol>
+    <li>Issues → Milestones → <strong>New milestone</strong></li>
+    <li>Titel und optionalen Beschreibungstext eingeben</li>
+    <li>Deadline-Datum setzen</li>
+    <li>Issues dem Milestone zuweisen (im Issue: Milestone-Dropdown)</li>
+  </ol>
+
+  <button class="complete-btn" id="complete-14" onclick="markComplete(14)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Ein Milestone zeigt 3/10 Issues geschlossen. Wie viel Prozent ist der Fortschritt?</div>
+      <div class="quiz-options" id="quiz-14-1">
+        <div class="quiz-option" onclick="answerQuiz('14-1',0,2)"><span class="opt-icon">○</span>70%</div>
+        <div class="quiz-option" onclick="answerQuiz('14-1',1,2)"><span class="opt-icon">○</span>3%</div>
+        <div class="quiz-option" onclick="answerQuiz('14-1',2,2)"><span class="opt-icon">○</span>30%</div>
+        <div class="quiz-option" onclick="answerQuiz('14-1',3,2)"><span class="opt-icon">○</span>10%</div>
+      </div>
+      <div class="quiz-explanation" id="exp-14-1">3 von 10 Issues = 30% abgeschlossen. GitHub zeigt diesen Fortschritt als Balken an. Wenn alle 10 Issues geschlossen sind, ist der Milestone 100% abgeschlossen und kann als "closed" markiert werden.</div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Checkliste: Labels und Milestones einrichten</div>
+      <div class="exercise-question">Richte Labels und Milestones in deinem Repository ein:</div>
+      <div id="cl-14-1">
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',0)" id="cl-14-1-0"><div class="checklist-checkbox"></div><span class="checklist-label">Label 'priorität: hoch' (orange) erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',1)" id="cl-14-1-1"><div class="checklist-checkbox"></div><span class="checklist-label">Label 'priorität: niedrig' (grün) erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',2)" id="cl-14-1-2"><div class="checklist-checkbox"></div><span class="checklist-label">Label 'bereich: frontend' erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',3)" id="cl-14-1-3"><div class="checklist-checkbox"></div><span class="checklist-label">Milestone 'Sprint 1' mit Deadline nächste Woche erstellt</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',4)" id="cl-14-1-4"><div class="checklist-checkbox"></div><span class="checklist-label">3 Issues dem Milestone zugewiesen</span></div>
+        <div class="checklist-item" onclick="toggleCheck('cl-14-1',5)" id="cl-14-1-5"><div class="checklist-checkbox"></div><span class="checklist-label">Labels zu Issues hinzugefügt</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(13)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(15)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 15 -->
+<div class="chapter" id="chapter-15">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 15 &bull; Organisation</div>
+    <h2>Team &amp; Berechtigungen</h2>
+  </div>
+
+  <h3>Die Fünf Repository-Rollen für Organisationen</h3>
+  <p>Diese Rollen gelten für Organisations-Repositories. Persönliche Repositories unterscheiden zwischen dem Inhaber und Collaborators mit Schreibzugriff.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Rolle</th><th>Code lesen</th><th>Issues kommentieren</th><th>Code pushen</th><th>PRs mergen</th><th>Einstellungen</th></tr>
+    <tr><td><strong>Read</strong></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+    <tr><td><strong>Triage</strong></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td><td>✗ (kann aber Labels anwenden und Issues zuweisen)</td></tr>
+    <tr><td><strong>Write</strong></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
+    <tr><td><strong>Maintain</strong></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>Teilweise</td></tr>
+    <tr><td><strong>Admin</strong></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓ (voller Repository-Zugriff)</td></tr>
+  </table></div>
+
+  <h3>Wer bekommt welche Rolle?</h3>
+  <ul>
+    <li><strong>Entwickler im Team:</strong> Write</li>
+    <li><strong>Externe Contributor:</strong> Read</li>
+    <li><strong>Teamleiter:</strong> Maintain</li>
+    <li><strong>Projektverantwortliche:</strong> Admin</li>
+  </ul>
+
+  <h3>Mitglieder hinzufügen</h3>
+  <p>Repository → <strong>Settings</strong> → <strong>Collaborators</strong> → <strong>Add people</strong> → GitHub-Username eingeben → einladen. In einem Organisations-Repository wählst du dabei eine Rolle aus.</p>
+
+  <h3>Branch-Schutzregeln</h3>
+  <p>Branch Protection Rules verhindern direkte Pushes und erzwingen Prozesse:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Branch Protection für main</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-text">Settings → Branches → Add classic branch protection rule
+Branch name pattern: main
+
+Empfohlene Einstellungen:
+☑ Require a pull request before merging
+  ☑ Require approvals (1)
+☑ Require status checks to pass before merging (wenn bereits Checks vorhanden sind)
+  ☑ Require branches to be up to date before merging (optional)
+☑ Do not allow bypassing the above settings</code></pre>
+  </div>
+
+  <div class="callout callout-warn"><span class="callout-icon">⚠️</span><div class="callout-content"><strong>Achtung bei privaten Repositories:</strong> Mit einem kostenlosen GitHub-Account greifen Branch-Schutzregeln nur in <strong>öffentlichen</strong> Repositories. Für private Repos braucht man GitHub Pro (für Schüler:innen und Studierende über GitHub Education kostenlos) oder eine Organisation mit kostenpflichtigem Plan.</div></div>
+  <div class="callout callout-info"><span class="callout-icon">💡</span><div class="callout-content">Wenn eine Freigabe Pflicht ist und die Regel für dich gilt, brauchst du für deinen PR eine zweite Person mit den erforderlichen Rechten. Eigene PRs kannst du nicht selbst freigeben.</div></div>
+
+  <h3>Fork &amp; Contribute (Open Source)</h3>
+  <p>Für Open-Source-Projekte, bei denen man kein direktes Write-Recht hat:</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>Fork-Workflow</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># 1. Repository auf GitHub forken (Button "Fork")
+# 2. Eigenen Fork klonen
+git clone git@github.com:dein-name/projekt.git
+
+# 3. Original-Repository als "upstream" hinzufügen
+git remote add upstream git@github.com:original/projekt.git
+
+# 4. Feature-Branch erstellen und arbeiten
+git switch -c feature/mein-beitrag
+
+# 5. Auf eigenen Fork pushen
+git push -u origin feature/mein-beitrag
+
+# 6. Pull Request zum Original erstellen (auf GitHub)</code></pre>
+  </div>
+
+  <button class="complete-btn" id="complete-15" onclick="markComplete(15)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Quiz 1</div>
+      <div class="exercise-question">Welche ist die kleinste Rolle in einem Organisations-Repository, wenn jemand Code lesen und Issues kommentieren soll?</div>
+      <div class="quiz-options" id="quiz-15-1">
+        <div class="quiz-option" onclick="answerQuiz('15-1',0,3)"><span class="opt-icon">○</span>Maintain</div>
+        <div class="quiz-option" onclick="answerQuiz('15-1',1,3)"><span class="opt-icon">○</span>Admin</div>
+        <div class="quiz-option" onclick="answerQuiz('15-1',2,3)"><span class="opt-icon">○</span>Write</div>
+        <div class="quiz-option" onclick="answerQuiz('15-1',3,3)"><span class="opt-icon">○</span>Read</div>
+      </div>
+      <div class="quiz-explanation" id="exp-15-1">Read erlaubt unter anderem, Code zu lesen, Issues zu erstellen und zu kommentieren. Für direkte Pushes brauchst du mindestens Write.</div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz 2</div>
+      <div class="exercise-question">Welche klassische Branch-Schutzregel verlangt Pull Requests für Änderungen auf main, während direkte Pushes auf Arbeitsbranches möglich bleiben?</div>
+      <div class="quiz-options" id="quiz-15-2">
+        <div class="quiz-option" onclick="answerQuiz('15-2',0,1)"><span class="opt-icon">○</span>main Branch löschen</div>
+        <div class="quiz-option" onclick="answerQuiz('15-2',1,1)"><span class="opt-icon">○</span>Branch Protection Rule mit "Require a pull request"</div>
+        <div class="quiz-option" onclick="answerQuiz('15-2',2,1)"><span class="opt-icon">○</span>Alle Mitglieder auf Read setzen</div>
+        <div class="quiz-option" onclick="answerQuiz('15-2',3,1)"><span class="opt-icon">○</span>Repository archivieren</div>
+      </div>
+      <div class="quiz-explanation" id="exp-15-2">„Require a pull request before merging“ verlangt einen PR für Akteure, für die die Regel gilt. Freigaben stellst du zusätzlich unter „Require approvals“ ein. Mit „Do not allow bypassing the above settings“ wendest du die Schutzregeln auch auf Admins und Rollen mit Bypass-Berechtigung an.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(14)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(16)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 16 -->
+<div class="chapter" id="chapter-16">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 16 &bull; Automatisierung</div>
+    <h2>GitHub Actions</h2>
+  </div>
+  <div class="section-intro"><h4>Abschnitt 6: Automatisierung</h4><p>GitHub Actions automatisiert Tests, Builds und Deployments &ndash; der Schlüssel zu professioneller Entwicklung.</p></div>
+
+  <h3>Was sind GitHub Actions?</h3>
+  <p>GitHub Actions führt automatisch <strong>Code aus wenn Events passieren</strong> (z.B. bei jedem Push). Damit automatisierst du Tests, Builds und Deployments.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Begriff</th><th>Bedeutung</th></tr>
+    <tr><td><strong>CI</strong> (Continuous Integration)</td><td>Änderungen häufig integrieren und automatisch prüfen</td></tr>
+    <tr><td><strong>CD</strong> (Continuous Deployment)</td><td>Nach erfolgreichem Test automatisch deployen</td></tr>
+    <tr><td><strong>Workflow</strong></td><td>Eine YAML-Datei die definiert was passieren soll</td></tr>
+    <tr><td><strong>Job</strong></td><td>Eine Aufgabe im Workflow (z.B. "tests")</td></tr>
+    <tr><td><strong>Step</strong></td><td>Ein einzelner Schritt in einem Job</td></tr>
+  </table></div>
+
+  <h3>Erste Workflow-Datei</h3>
+  <p>Das Beispiel setzt eine <code>package.json</code> mit <code>test</code>- und <code>lint</code>-Skripten sowie eine passende, eingecheckte <code>package-lock.json</code> voraus. Bei Pushes gilt der Filter für den gepushten Branch und bei Pull Requests für den Zielbranch.</p>
+  <div class="code-block">
+    <div class="code-block-header"><span>.github/workflows/test.yml</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-yaml">name: Tests
+
+on:
+  push:
+    branches: [ main, "feature/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@v6
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Tests ausführen
+        run: npm test
+
+      - name: Linting prüfen
+        run: npm run lint</code></pre>
+  </div>
+
+  <h3>Wichtige Trigger-Events</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>on: Trigger-Beispiele</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-yaml">on:
+  push:                    # Bei jedem Push
+  pull_request:            # Bei PR-Erstellung/Update
+  schedule:
+    - cron: '0 8 * * 1'  # Jeden Montag um 8 Uhr UTC (in Österreich 9 bzw. 10 Uhr)
+  workflow_dispatch:       # Manuell auslösen</code></pre>
+  </div>
+
+  <h3>Status-Badge im README</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>README.md Badge</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-markdown">![Tests](https://github.com/user/repo/actions/workflows/test.yml/badge.svg)</code></pre>
+  </div>
+
+  <h3>Mit Branch-Schutz kombinieren</h3>
+  <p>In den Branch Protection Rules kannst du <strong>Status Checks</strong> als Pflicht setzen. Wenn die Regel greift, müssen die als erforderlich konfigurierten Statuschecks für den Merge erfüllt sein.</p>
+  <div class="callout callout-success"><span class="callout-icon">✅</span><div class="callout-content"><strong>Best Practice:</strong> Pflichtchecks halten Änderungen zurück, wenn eine konfigurierte Prüfung fehlschlägt. Welche Fehler sie finden, hängt von den Tests ab.</div></div>
+
+  <button class="complete-btn" id="complete-16" onclick="markComplete(16)">&#10003; Als erledigt markieren</button>
+  <div class="exercises-section">
+    <h3>&#128203; Übungen</h3>
+    <div class="exercise">
+      <div class="exercise-title">Lückentext</div>
+      <div class="exercise-question">In welchem Verzeichnis müssen Workflow-Dateien gespeichert werden?</div>
+      <div class="fillblank-wrap">
+        <span class="fillblank-prompt">$</span>
+        <input class="fillblank-input" id="fb-16-1" placeholder="Verzeichnis eingeben..." onkeydown="if(event.key==='Enter')checkFillblank('16-1','.github/workflows')">
+        <button class="fillblank-btn" onclick="checkFillblank('16-1','.github/workflows')">Prüfen</button>
+      </div>
+      <div class="fillblank-feedback" id="fbf-16-1"></div>
+    </div>
+    <div class="exercise">
+      <div class="exercise-title">Quiz</div>
+      <div class="exercise-question">Was bedeutet CI in GitHub Actions?</div>
+      <div class="quiz-options" id="quiz-16-1">
+        <div class="quiz-option" onclick="answerQuiz('16-1',0,0)"><span class="opt-icon">○</span>Continuous Integration &ndash; Änderungen regelmäßig integrieren und automatisch prüfen</div>
+        <div class="quiz-option" onclick="answerQuiz('16-1',1,0)"><span class="opt-icon">○</span>Cloud Infrastructure</div>
+        <div class="quiz-option" onclick="answerQuiz('16-1',2,0)"><span class="opt-icon">○</span>Code Integration &ndash; Code zusammenführen</div>
+        <div class="quiz-option" onclick="answerQuiz('16-1',3,0)"><span class="opt-icon">○</span>Custom Instructions</div>
+      </div>
+      <div class="quiz-explanation" id="exp-16-1">Continuous Integration bedeutet, Änderungen häufig zusammenzuführen und automatisch zu prüfen. Wann die Prüfungen laufen, legt der Workflow fest, etwa bei Pushes und Pull Requests.</div>
+    </div>
+  </div>
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(15)">&#8592; Zurück</button>
+    <button class="nav-btn primary" onclick="showChapter(17)">Weiter &#8594;</button>
+  </div>
+</div>
+<!-- CHAPTER 17 -->
+<div class="chapter" id="chapter-17">
+  <div class="chapter-title">
+    <div class="chapter-badge">Kapitel 17 &bull; Abschluss</div>
+    <h2>Abschluss &amp; Nachschlagewerk</h2>
+  </div>
+
+  <div class="callout callout-success"><span class="callout-icon">🎉</span><div class="callout-content"><strong>Herzlichen Glückwunsch!</strong> Du hast alle Kapitel des GitHub Kollaboration Tutorials absolviert. Du bist jetzt bereit für professionelle Team-Zusammenarbeit mit Git und GitHub.</div></div>
+
+  <h3>Was du gelernt hast</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Abschnitt</th><th>Themen</th></tr>
+    <tr><td>1. Grundlagen</td><td>Git vs. GitHub, Installation, Erster Commit</td></tr>
+    <tr><td>2. Tägliche Arbeit</td><td>Commit-Workflow, Gute Messages, .gitignore</td></tr>
+    <tr><td>3. Branching</td><td>Branches, GitHub Flow, Merge-Konflikte</td></tr>
+    <tr><td>4. Zusammenarbeit</td><td>Pull Requests, Code Reviews, Issues</td></tr>
+    <tr><td>5. Organisation</td><td>Projects, Labels, Milestones, Berechtigungen</td></tr>
+    <tr><td>6. Automatisierung</td><td>GitHub Actions, CI/CD</td></tr>
+  </table></div>
+
+  <h3>Die wichtigsten Git-Befehle</h3>
+  <div class="code-block">
+    <div class="code-block-header"><span>Tägliche Befehle</span><button class="copy-btn" onclick="copyCode(this)">Kopieren</button></div>
+    <pre><code class="language-bash"># Setup
+git config --global user.name "Name"
+git config --global user.email "email"
+
+# Repository
+git clone URL              # Repository klonen
+git init                   # Neues lokales Repo erstellen
+
+# Tägliche Arbeit
+git pull                   # Aktuellen Stand holen
+git status                 # Änderungen anzeigen
+git add datei.txt          # Datei stagen
+git add .                  # Änderungen im aktuellen Ordner und darunter stagen
+git commit -m "message"    # Commit erstellen
+git push                   # Auf GitHub pushen
+git diff                   # Änderungen anzeigen
+
+# Branches
+git branch                 # Branches auflisten
+git switch -c feature/neu  # Branch erstellen + wechseln
+git switch main            # Branch wechseln
+git merge feature/neu      # Branch zusammenführen
+git branch -d feature/neu  # Branch löschen
+
+# History
+git log --oneline          # Commit-Liste
+git log --oneline --graph  # Historie des aktuellen Branches als Graph
+
+# Rückgängig machen
+git restore datei.txt      # Nicht vorgemerkte Änderung verwerfen
+git restore --staged datei # Aus Staging entfernen
+git revert HEAD            # Letzten Commit per Gegen-Commit rückgängig machen
+git merge --abort          # Merge abbrechen</code></pre>
+  </div>
+
+  <h3>GitHub Flow Kurzfassung</h3>
+  <div class="ascii-box">1. git switch main && git pull
+2. git switch -c feature/mein-feature
+3. [arbeiten, add, commit, wiederholen]
+4. git push -u origin feature/mein-feature
+5. Pull Request auf GitHub erstellen
+6. Code Review abwarten
+7. Nach Approve: Merge auf GitHub
+8. git switch main && git pull && git branch -d feature/mein-feature</div>
+
+  <h3>Conventional Commits Spickzettel</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Typ</th><th>Wann?</th><th>Beispiel</th></tr>
+    <tr><td>feat</td><td>Neues Feature</td><td>feat: Suche hinzugefügt</td></tr>
+    <tr><td>fix</td><td>Bug behoben</td><td>fix: Absturz bei Login behoben</td></tr>
+    <tr><td>docs</td><td>Dokumentation</td><td>docs: README ergänzt</td></tr>
+    <tr><td>refactor</td><td>Code-Umstrukturierung</td><td>refactor: Login vereinfacht</td></tr>
+    <tr><td>test</td><td>Tests</td><td>test: Unit-Tests für Auth</td></tr>
+    <tr><td>chore</td><td>Wartung</td><td>chore: npm aktualisiert</td></tr>
+    <tr><td>ci</td><td>CI/CD</td><td>ci: GitHub Actions eingerichtet</td></tr>
+  </table></div>
+
+  <h3>Nächste Schritte</h3>
+  <ul>
+    <li>Erste echte Beiträge zu Open-Source-Projekten leisten</li>
+    <li>GitHub Actions tiefer erkunden (Deployment, Docker)</li>
+    <li><code>git rebase</code> für sauberere History lernen</li>
+    <li>Monorepo-Strategien für große Projekte</li>
+    <li>GitHub Codespaces für cloud-basierte Entwicklung</li>
+  </ul>
+
+  <div class="callout callout-info"><span class="callout-icon">📚</span><div class="callout-content"><strong>Weiterlernen:</strong> <br>
+  - Pro Git Book: <code>git-scm.com/book</code> (kostenlos online)<br>
+  - GitHub Docs: <code>docs.github.com</code><br>
+  - GitHub Skills: <code>skills.github.com</code></div></div>
+
+  <button class="complete-btn" id="complete-17" onclick="markComplete(17)">&#10003; Als erledigt markieren</button>
+
+  <div class="chapter-nav">
+    <button class="nav-btn" onclick="showChapter(16)">&#8592; Zurück</button>
+    <button class="nav-btn" disabled style="opacity:0.3">Ende des Tutorials</button>
+  </div>
+</div>
+</main>
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'gh-tutorial-progress';
+let state = {completedChapters: [], chapterProgress: {}};
+let currentChapter = 1;
+
+// Sort exercise state: tracks order of clicked items per exercise
+const sortState = {};
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+// ============================================================
+// CHAPTER NAVIGATION
+// ============================================================
+function showChapter(n) {
+  // Hide all chapters
+  document.querySelectorAll('.chapter').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+
+  const chapter = document.getElementById('chapter-' + n);
+  if (chapter) {
+    chapter.classList.add('active');
+    chapter.scrollIntoView ? window.scrollTo(0, 0) : null;
+  }
+
+  const navItem = document.getElementById('nav-' + n);
+  if (navItem) navItem.classList.add('active');
+
+  currentChapter = n;
+  updateProgress();
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress() {
+  const total = 17;
+  const done = state.completedChapters.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = done + ' / ' + total;
+
+  // Update nav check marks
+  for (let i = 1; i <= total; i++) {
+    const checkEl = document.getElementById('check-' + i);
+    const navEl = document.getElementById('nav-' + i);
+    if (state.completedChapters.includes(i)) {
+      if (checkEl) checkEl.textContent = '✓';
+      if (navEl) navEl.classList.add('completed');
+    } else {
+      if (checkEl) checkEl.textContent = '○';
+      if (navEl) navEl.classList.remove('completed');
+    }
+  }
+
+  // Update complete buttons
+  for (let i = 1; i <= total; i++) {
+    const btn = document.getElementById('complete-' + i);
+    if (btn) {
+      if (state.completedChapters.includes(i)) {
+        btn.classList.add('done');
+        btn.textContent = '✓ Erledigt!';
+      } else {
+        btn.classList.remove('done');
+        btn.textContent = '✓ Als erledigt markieren';
+      }
+    }
+  }
+}
+
+function markComplete(n) {
+  if (!state.completedChapters.includes(n)) {
+    state.completedChapters.push(n);
+    saveState();
+    updateProgress();
+  }
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function answerQuiz(id, chosen, correct) {
+  const container = document.getElementById('quiz-' + id);
+  if (!container) return;
+  const options = container.querySelectorAll('.quiz-option');
+  // Prevent re-answering
+  if (container.querySelector('.correct, .wrong')) return;
+
+  options.forEach((opt, idx) => {
+    opt.classList.add('disabled');
+    if (idx === correct) {
+      opt.classList.add('correct');
+      opt.querySelector('.opt-icon').textContent = '✓';
+    } else if (idx === chosen && chosen !== correct) {
+      opt.classList.add('wrong');
+      opt.querySelector('.opt-icon').textContent = '✗';
+    }
+  });
+
+  const expEl = document.getElementById('exp-' + id);
+  if (expEl) expEl.classList.add('show');
+}
+
+// ============================================================
+// FILL IN THE BLANK
+// ============================================================
+const fillblankAlternatives = {
+  '4-1': ['git status --short', 'git status -s', 'git status --porcelain'],
+  '4-2': ['git add -- app.js', 'git add ./app.js'],
+  '7-1': ['git checkout -b feature/dark-mode', 'git switch --create feature/dark-mode'],
+  '8-1': ['git push --set-upstream origin feature/login', 'git push -u origin HEAD', 'git push --set-upstream origin HEAD'],
+  '16-1': ['.github/workflows/', './.github/workflows', './.github/workflows/']
+};
+
+function checkFillblank(id, expected) {
+  const input = document.getElementById('fb-' + id);
+  const feedback = document.getElementById('fbf-' + id);
+  if (!input || !feedback) return;
+
+  // Preserve case and keep quoted arguments intact, while allowing either shell quote style.
+  const normalize = value => value.trim().match(/"[^"]*"|'[^']*'|[^ \t]+/g)?.join(' ') ?? '';
+  const userVal = normalize(input.value);
+  const accepted = [expected, ...(expected.includes('"') ? [expected.replace(/"/g, "'")] : []),
+    ...(fillblankAlternatives[id] ?? [])];
+  const isCorrect = accepted.some(answer => userVal === normalize(answer));
+
+  feedback.classList.remove('correct', 'wrong');
+  feedback.classList.add('show', isCorrect ? 'correct' : 'wrong');
+
+  if (isCorrect) {
+    feedback.textContent = '✓ Richtig! Musterlösung: ' + expected;
+    input.disabled = true;
+  } else {
+    feedback.textContent = '✗ Nicht ganz. Tipp: Beginne mit ' + expected.split(' ').slice(0, 3).join(' ') + '.';
+  }
+}
+
+// ============================================================
+// RATING
+// ============================================================
+function rateItem(groupId, itemIdx, chosen, correct) {
+  const buttons = document.querySelectorAll('#ri-' + groupId + '-' + itemIdx + ' .rating-btn');
+  const resultEl = document.getElementById('rr-' + groupId + '-' + itemIdx);
+
+  // Disable both buttons
+  buttons.forEach(b => {
+    b.disabled = true;
+    b.style.opacity = '0.5';
+  });
+
+  // Mark selected
+  buttons.forEach(b => {
+    if ((b.classList.contains('gut') && chosen === 'gut') ||
+        (b.classList.contains('schlecht') && chosen === 'schlecht')) {
+      b.classList.add('selected');
+    }
+  });
+
+  if (!resultEl) return;
+  if (chosen === correct) {
+    resultEl.textContent = '✓ Richtig!';
+    resultEl.className = 'rating-result correct';
+    document.getElementById('ri-' + groupId + '-' + itemIdx).style.borderColor = 'var(--green)';
+  } else {
+    resultEl.textContent = '✗ ' + (correct === 'gut' ? 'Das ist GUT' : 'Das ist SCHLECHT');
+    resultEl.className = 'rating-result wrong';
+    document.getElementById('ri-' + groupId + '-' + itemIdx).style.borderColor = 'var(--red)';
+  }
+}
+
+// ============================================================
+// CHECKLIST
+// ============================================================
+function toggleCheck(groupId, idx) {
+  const item = document.getElementById(groupId + '-' + idx);
+  if (!item) return;
+  const checkbox = item.querySelector('.checklist-checkbox');
+  const isChecked = item.classList.toggle('checked');
+  if (checkbox) checkbox.textContent = isChecked ? '✓' : '';
+}
+
+// ============================================================
+// SORT EXERCISE
+// ============================================================
+function clickSortItem(exerciseId, itemIdx) {
+  if (!sortState[exerciseId]) sortState[exerciseId] = [];
+  const arr = sortState[exerciseId];
+
+  // Find the item element
+  const itemEl = document.querySelector('#sort-' + exerciseId + '-items .sort-item:nth-child(' + (itemIdx + 1) + ')');
+  if (!itemEl || itemEl.classList.contains('used')) return;
+
+  // Add to order array
+  arr.push(itemIdx);
+  itemEl.classList.add('used');
+
+  // Fill next empty slot
+  const slotIdx = arr.length - 1;
+  const slotEl = document.getElementById('sort-' + exerciseId + '-slot-' + slotIdx);
+  if (slotEl) {
+    slotEl.classList.add('filled');
+    const slotText = slotEl.querySelector('.slot-text');
+    if (slotText) slotText.textContent = itemEl.textContent;
+  }
+}
+
+function checkSort(exerciseId, correctOrder) {
+  const arr = sortState[exerciseId] || [];
+  const feedback = document.getElementById('sort-feedback-' + exerciseId);
+  if (!feedback) return;
+
+  if (arr.length < correctOrder.length) {
+    feedback.classList.add('show', 'wrong');
+    feedback.classList.remove('correct');
+    feedback.textContent = '✗ Bitte erst alle Elemente anordnen (' + arr.length + '/' + correctOrder.length + ')';
+    return;
+  }
+
+  const isCorrect = arr.every((val, i) => val === correctOrder[i]);
+  feedback.classList.add('show');
+  feedback.classList.remove('correct', 'wrong');
+
+  if (isCorrect) {
+    feedback.classList.add('correct');
+    feedback.textContent = '✓ Perfekt! Die Reihenfolge ist korrekt!';
+  } else {
+    feedback.classList.add('wrong');
+    feedback.textContent = '✗ Leider falsch. Versuche es nochmal!';
+  }
+}
+
+function resetSort(exerciseId, numItems) {
+  sortState[exerciseId] = [];
+
+  // Reset items
+  const itemsContainer = document.getElementById('sort-' + exerciseId + '-items');
+  if (itemsContainer) {
+    itemsContainer.querySelectorAll('.sort-item').forEach(el => el.classList.remove('used'));
+  }
+
+  // Reset slots
+  for (let i = 0; i < numItems; i++) {
+    const slot = document.getElementById('sort-' + exerciseId + '-slot-' + i);
+    if (slot) {
+      slot.classList.remove('filled');
+      const slotText = slot.querySelector('.slot-text');
+      if (slotText) slotText.textContent = slot.dataset.placeholder || 'Klicke einen Befehl...';
+    }
+  }
+
+  // Hide feedback
+  const feedback = document.getElementById('sort-feedback-' + exerciseId);
+  if (feedback) feedback.classList.remove('show', 'correct', 'wrong');
+}
+
+// ============================================================
+// CONFLICT RESOLVER
+// ============================================================
+function checkConflict(id, expected) {
+  const textarea = document.getElementById('conflict-' + id);
+  const feedback = document.getElementById('cf-' + id);
+  if (!textarea || !feedback) return;
+
+  const text = textarea.value.trim();
+  const isCorrect = text === expected;
+  feedback.classList.remove('correct', 'wrong');
+  feedback.classList.add('show', isCorrect ? 'correct' : 'wrong');
+
+  if (isCorrect) {
+    feedback.textContent = '✓ Richtig! Nur die gewünschte Zeile ist übrig.';
+  } else if (['<<<<<<<', '=======', '>>>>>>>'].some(marker => text.includes(marker))) {
+    feedback.textContent = '✗ Lösche zuerst alle Konflikt-Marker.';
+  } else {
+    feedback.textContent = '✗ Im Feld soll nur „' + expected + '“ stehen.';
+  }
+}
+
+// ============================================================
+// COPY CODE BUTTON
+// ============================================================
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre code');
+  if (!pre) return;
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Kopiert!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Kopieren';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Kopiert!';
+    setTimeout(() => btn.textContent = 'Kopieren', 2000);
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+  loadState();
+  if (window.hljs) window.hljs.highlightAll();
+  else window.addEventListener('load', () => window.hljs?.highlightAll(), {once: true});
+  showChapter(1);
+});
+</script>
+</body>
+</html>
